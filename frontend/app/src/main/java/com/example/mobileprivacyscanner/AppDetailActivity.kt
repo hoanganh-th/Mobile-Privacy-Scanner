@@ -89,8 +89,7 @@ class AppDetailActivity : AppCompatActivity() {
      * Observe permissions list and update adapter
      */
     private fun observePermissions() {
-        viewModel.permissions.observe(this) { permissions ->
-            android.util.Log.d("APK_PARSER", "observer received: ${permissions.size}") // thêm dòng này
+        viewModel.permissionDetails.observe(this) { permissions ->
             if (permissions.isEmpty()) {
                 binding.noPermissionsText.visibility = android.view.View.VISIBLE
                 binding.permissionsRecyclerView.visibility = android.view.View.GONE
@@ -115,4 +114,3 @@ class AppDetailActivity : AppCompatActivity() {
         }
     }
 }
-

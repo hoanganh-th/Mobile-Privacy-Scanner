@@ -2,6 +2,7 @@ package com.example.mobileprivacyscanner
 
 import android.app.Application
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -24,6 +25,9 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val _permissions = MutableLiveData<List<String>>()
     val permissions: LiveData<List<String>> = _permissions
+
+    private val _permissionDetails = MutableLiveData<List<PermissionDetail>>()
+    val permissionDetails: LiveData<List<PermissionDetail>> = _permissionDetails
 
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
@@ -56,10 +60,26 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
                 val appLabel = packageManager.getApplicationLabel(appInfo).toString()
                 val icon = packageManager.getApplicationIcon(appInfo)
                 val versionName = packageInfo.versionName ?: "Unknown"
-                val versionCode = packageInfo.longVersionCode.toInt()
+                val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    packageInfo.longVersionCode.toInt()
+                } else {
+                    @Suppress("DEPRECATION")
+                    packageInfo.versionCode
+                }
 
                 // Get declared permissions from manifest
                 val declaredPermissions = packageInfo.requestedPermissions?.toList() ?: emptyList()
+
+                // Tạo danh sách PermissionDetail
+                val permissionDetails = declaredPermissions.map { perm ->
+                    try {
+                        val permInfo = packageManager.getPermissionInfo(perm, 0)
+                        val isDangerous = (permInfo.protectionLevel and android.content.pm.PermissionInfo.PROTECTION_MASK_BASE) == android.content.pm.PermissionInfo.PROTECTION_DANGEROUS
+                        PermissionDetail(perm, isDangerous)
+                    } catch (e: Exception) {
+                        PermissionDetail(perm, false)
+                    }
+                }
 
                 val appDetails = AppInfo(
                     name = appLabel,
@@ -72,6 +92,7 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
 
                 _appDetails.postValue(appDetails)
                 _permissions.postValue(declaredPermissions)
+                _permissionDetails.postValue(permissionDetails)
                 _isLoading.postValue(false)
 
             } catch (e: Exception) {
@@ -82,3 +103,10 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
     }
 }
 
+/**
+ * Thông tin chi tiết về permission, bao gồm tên và cờ nguy hiểm
+ */
+data class PermissionDetail(
+    val name: String,
+    val isDangerous: Boolean
+)

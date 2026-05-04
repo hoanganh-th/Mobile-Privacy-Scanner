@@ -10,14 +10,14 @@ import com.example.mobileprivacyscanner.databinding.ItemPermissionBinding
  */
 class PermissionsAdapter : RecyclerView.Adapter<PermissionsAdapter.PermissionViewHolder>() {
 
-    private var permissions: List<String> = emptyList()
+    private var permissions: List<PermissionDetail> = emptyList()
 
     /**
      * Updates the permissions list displayed by the adapter
      *
      * @param newList The new list of permissions to display
      */
-    fun submitList(newList: List<String>) {
+    fun submitList(newList: List<PermissionDetail>) {
         permissions = newList
         notifyDataSetChanged()
     }
@@ -46,9 +46,14 @@ class PermissionsAdapter : RecyclerView.Adapter<PermissionsAdapter.PermissionVie
         private val binding: ItemPermissionBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(permission: String) {
-            binding.permissionName.text = permission
+        fun bind(permission: PermissionDetail) {
+            binding.permissionName.text = permission.name
+            // Hiển thị biểu tượng cảnh báo nếu là dangerous
+            if (permission.isDangerous) {
+                binding.permissionName.setCompoundDrawablesWithIntrinsicBounds(0, 0, android.R.drawable.ic_dialog_alert, 0)
+            } else {
+                binding.permissionName.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0)
+            }
         }
     }
 }
-
