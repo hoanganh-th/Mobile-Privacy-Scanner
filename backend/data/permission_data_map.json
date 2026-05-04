@@ -1,0 +1,179 @@
+{
+  "android.permission.ACCESS_FINE_LOCATION": {
+    "data_types": [
+      { "key": "precise_location", "label": "Precise Location" }
+    ],
+    "description": "Accesses your exact GPS location in real time."
+  },
+  "android.permission.ACCESS_COARSE_LOCATION": {
+    "data_types": [
+      { "key": "approximate_location", "label": "Approximate Location" }
+    ],
+    "description": "Accesses your approximate location using Wi-Fi or mobile networks."
+  },
+  "android.permission.ACCESS_BACKGROUND_LOCATION": {
+    "data_types": [
+      { "key": "precise_location", "label": "Precise Location" },
+      { "key": "location_history", "label": "Location History" },
+      { "key": "behavioral_data", "label": "Behavioral Data" }
+    ],
+    "description": "Tracks your location continuously, even when the app is not in use."
+  },
+  "android.permission.READ_CONTACTS": {
+    "data_types": [
+      { "key": "contacts", "label": "Contacts" },
+      { "key": "personal_identifiers", "label": "Personal Identifiers" }
+    ],
+    "description": "Reads your contacts including names, phone numbers, and emails."
+  },
+  "android.permission.WRITE_CONTACTS": {
+    "data_types": [
+      { "key": "contacts", "label": "Contacts" }
+    ],
+    "description": "Allows adding, editing, or deleting contacts."
+  },
+  "android.permission.GET_ACCOUNTS": {
+    "data_types": [
+      { "key": "account_info", "label": "Account Information" },
+      { "key": "personal_identifiers", "label": "Personal Identifiers" }
+    ],
+    "description": "Lists accounts stored on your device (e.g., Google, email)."
+  },
+  "android.permission.RECORD_AUDIO": {
+    "data_types": [
+      { "key": "audio_data", "label": "Audio Data" },
+      { "key": "biometric_adjacent", "label": "Biometric Data" }
+    ],
+    "description": "Records audio through the microphone."
+  },
+  "android.permission.CAMERA": {
+    "data_types": [
+      { "key": "visual_data", "label": "Photos & Videos" },
+      { "key": "biometric_adjacent", "label": "Biometric Data" }
+    ],
+    "description": "Takes photos and records videos."
+  },
+  "android.permission.READ_CALENDAR": {
+    "data_types": [
+      { "key": "calendar_data", "label": "Calendar" },
+      { "key": "behavioral_data", "label": "Behavioral Data" }
+    ],
+    "description": "Reads your calendar events and schedules."
+  },
+  "android.permission.WRITE_CALENDAR": {
+    "data_types": [
+      { "key": "calendar_data", "label": "Calendar" }
+    ],
+    "description": "Creates, edits, or deletes calendar events."
+  },
+  "android.permission.READ_CALL_LOG": {
+    "data_types": [
+      { "key": "call_log", "label": "Call History" },
+      { "key": "personal_identifiers", "label": "Personal Identifiers" }
+    ],
+    "description": "Reads your call history including numbers and duration."
+  },
+  "android.permission.WRITE_CALL_LOG": {
+    "data_types": [
+      { "key": "call_log", "label": "Call History" }
+    ],
+    "description": "Allows modifying or deleting call history."
+  },
+  "android.permission.READ_PHONE_STATE": {
+    "data_types": [
+      { "key": "device_identifiers", "label": "Device Identifiers" },
+      { "key": "personal_identifiers", "label": "Personal Identifiers" },
+      { "key": "call_log", "label": "Call History" }
+    ],
+    "description": "Accesses device identifiers and phone status."
+  },
+  "android.permission.READ_PHONE_NUMBERS": {
+    "data_types": [
+      { "key": "personal_identifiers", "label": "Personal Identifiers" }
+    ],
+    "description": "Accesses your phone number."
+  },
+  "android.permission.READ_EXTERNAL_STORAGE": {
+    "data_types": [
+      { "key": "files", "label": "Files" },
+      { "key": "documents", "label": "Documents" }
+    ],
+    "description": "Reads files from external storage (deprecated on newer Android versions)."
+  },
+  "android.permission.READ_MEDIA_IMAGES": {
+    "data_types": [
+      { "key": "media", "label": "Media Files" },
+      { "key": "visual_data", "label": "Photos & Videos" }
+    ],
+    "description": "Accesses images stored on your device."
+  },
+  "android.permission.READ_MEDIA_VIDEO": {
+    "data_types": [
+      { "key": "media", "label": "Media Files" },
+      { "key": "visual_data", "label": "Photos & Videos" }
+    ],
+    "description": "Accesses videos stored on your device."
+  },
+  "android.permission.READ_MEDIA_AUDIO": {
+    "data_types": [
+      { "key": "audio_data", "label": "Audio Data" },
+      { "key": "media", "label": "Media Files" }
+    ],
+    "description": "Accesses audio files stored on your device."
+  },
+  "android.permission.READ_SMS": {
+    "data_types": [
+      { "key": "messages", "label": "Messages" },
+      { "key": "personal_identifiers", "label": "Personal Identifiers" }
+    ],
+    "description": "Reads your SMS and MMS messages, including sensitive content like OTPs."
+  },
+  "android.permission.SEND_SMS": {
+    "data_types": [
+      { "key": "messages", "label": "Messages" }
+    ],
+    "description": "Allows sending SMS messages from your device."
+  },
+  "android.permission.RECEIVE_SMS": {
+    "data_types": [
+      { "key": "messages", "label": "Messages" }
+    ],
+    "description": "Receives incoming SMS messages."
+  },
+  "android.permission.RECEIVE_MMS": {
+    "data_types": [
+      { "key": "messages", "label": "Messages" },
+      { "key": "media", "label": "Media Files" }
+    ],
+    "description": "Receives MMS messages with media attachments."
+  },
+  "android.permission.ACTIVITY_RECOGNITION": {
+    "data_types": [
+      { "key": "behavioral_data", "label": "Behavioral Data" },
+      { "key": "health_data", "label": "Health Data" }
+    ],
+    "description": "Detects physical activities such as walking or driving."
+  },
+  "android.permission.BODY_SENSORS": {
+    "data_types": [
+      { "key": "health_data", "label": "Health Data" },
+      { "key": "biometric_adjacent", "label": "Biometric Data" },
+      { "key": "behavioral_data", "label": "Behavioral Data" }
+    ],
+    "description": "Accesses health-related sensor data like heart rate."
+  },
+  "android.permission.BLUETOOTH_CONNECT": {
+    "data_types": [
+      { "key": "device_identifiers", "label": "Device Identifiers" },
+      { "key": "proximity_data", "label": "Nearby Devices" }
+    ],
+    "description": "Connects to paired Bluetooth devices."
+  },
+  "android.permission.BLUETOOTH_SCAN": {
+    "data_types": [
+      { "key": "proximity_data", "label": "Nearby Devices" },
+      { "key": "location_inference", "label": "Inferred Location" }
+    ],
+    "description": "Scans nearby Bluetooth devices, which may reveal location."
+  }
+}

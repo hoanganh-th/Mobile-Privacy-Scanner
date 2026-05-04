@@ -1,0 +1,45 @@
+{
+  "sensitivity_levels": {
+    "high": {
+      "score": 3,
+      "label": "High",
+      "description": "Dữ liệu định danh cá nhân hoặc cực kỳ nhạy cảm. Nếu bị lộ hoặc lạm dụng có thể gây rủi ro nghiêm trọng như theo dõi, giả mạo danh tính, hoặc vi phạm quyền riêng tư.",
+      "data_types": [
+        "precise_location",
+        "location_history",
+        "location_inference",
+        "messages",
+        "call_log",
+        "personal_identifiers",
+        "device_identifiers",
+        "account_info",
+        "health_data"
+      ]
+    },
+    "medium": {
+      "score": 2,
+      "label": "Medium",
+      "description": "Dữ liệu liên quan đến hành vi, thói quen hoặc môi trường người dùng. Có thể trở nên nhạy cảm khi kết hợp với các nguồn dữ liệu khác.",
+      "data_types": [
+        "contacts",
+        "calendar_data",
+        "audio_data",
+        "visual_data",
+        "biometric_adjacent",
+        "behavioral_data",
+        "approximate_location",
+        "proximity_data",
+        "media"
+      ]
+    },
+    "low": {
+      "score": 1,
+      "label": "Low",
+      "description": "Dữ liệu chung hoặc ít liên quan trực tiếp đến cá nhân. Rủi ro thấp khi bị truy cập độc lập.",
+      "data_types": [
+        "files",
+        "documents"
+      ]
+    }
+  }
+}
