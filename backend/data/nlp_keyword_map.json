@@ -1,11 +1,12 @@
 {
   "_meta": {
-    "version": "3.2",
+    "version": "4.0",
     "language": "en",
-    "purpose": "Tier 2 keyword matching for NLP module — maps each permission to policy keywords that indicate the permission is mentioned"
+    "purpose": "Two-tier keyword system: label_keywords for coarse mention/denial detection, permission data_keywords for specific permission detection"
   },
 
   "LOCATION": {
+    "label_keywords": ["location", "location data", "location information", "geolocation", "geo-location", "whereabouts", "position data"],
     "analysis_permissions": [
       {
         "permission": "ACCESS_FINE_LOCATION",
@@ -23,6 +24,7 @@
   },
 
   "CAMERA": {
+    "label_keywords": ["camera", "camera access", "camera permission", "photo", "photograph", "picture", "video", "image capture"],
     "analysis_permissions": [
       {
         "permission": "CAMERA",
@@ -32,6 +34,7 @@
   },
 
   "MICROPHONE": {
+    "label_keywords": ["microphone", "mic", "audio recording", "voice recording", "voice", "audio", "sound recording"],
     "analysis_permissions": [
       {
         "permission": "RECORD_AUDIO",
@@ -41,6 +44,7 @@
   },
 
   "STORAGE": {
+    "label_keywords": ["storage", "file", "files", "media", "device storage", "external storage", "gallery", "file access"],
     "analysis_permissions": [
       {
         "permission": "READ_MEDIA_IMAGES",
@@ -62,6 +66,7 @@
   },
 
   "CONTACTS": {
+    "label_keywords": ["contact", "contacts", "contact list", "address book", "phonebook", "contact information"],
     "analysis_permissions": [
       {
         "permission": "READ_CONTACTS",
@@ -75,6 +80,7 @@
   },
 
   "PHONE": {
+    "label_keywords": ["phone state", "device information", "device id", "device identifier", "phone number", "telephony", "phone identity"],
     "analysis_permissions": [
       {
         "permission": "READ_PHONE_STATE",
@@ -88,6 +94,7 @@
   },
 
   "CALL_LOG": {
+    "label_keywords": ["call log", "call history", "call record", "phone call", "call data", "call information"],
     "analysis_permissions": [
       {
         "permission": "READ_CALL_LOG",
@@ -97,6 +104,7 @@
   },
 
   "CALENDAR": {
+    "label_keywords": ["calendar", "calendar data", "calendar event", "schedule", "appointment", "calendar information"],
     "analysis_permissions": [
       {
         "permission": "READ_CALENDAR",
