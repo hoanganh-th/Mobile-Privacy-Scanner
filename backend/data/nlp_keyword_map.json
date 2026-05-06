@@ -1,0 +1,107 @@
+{
+  "_meta": {
+    "version": "3.2",
+    "language": "en",
+    "purpose": "Tier 2 keyword matching for NLP module — maps each permission to policy keywords that indicate the permission is mentioned"
+  },
+
+  "LOCATION": {
+    "analysis_permissions": [
+      {
+        "permission": "ACCESS_FINE_LOCATION",
+        "data_keywords": ["precise location", "exact location", "gps", "gps location", "gps coordinates", "real-time location", "current location", "specific location", "accurate location", "exact position", "fine location", "coordinates", "latitude", "longitude", "navigation", "turn-by-turn", "route", "directions"]
+      },
+      {
+        "permission": "ACCESS_COARSE_LOCATION",
+        "data_keywords": ["approximate location", "general location", "coarse location", "city-level", "network location", "wifi location", "nearby", "proximity", "rough location", "broad location", "city", "region", "area", "zip code", "postal code"]
+      },
+      {
+        "permission": "ACCESS_BACKGROUND_LOCATION",
+        "data_keywords": ["background location", "location in the background", "always", "always on", "at all times", "even when not in use", "when the app is closed", "when app is not open", "continuous location", "continuously track", "location tracking", "track your location", "real-time tracking", "location at all times"]
+      }
+    ]
+  },
+
+  "CAMERA": {
+    "analysis_permissions": [
+      {
+        "permission": "CAMERA",
+        "data_keywords": ["camera", "photo", "photograph", "picture", "image", "selfie", "video", "record video", "capture", "take photo", "take picture", "take a photo", "take a picture", "shoot", "snap", "scan", "qr code", "barcode", "scan document", "facial recognition", "face detection", "face id", "augmented reality", "ar", "live view", "visual"]
+      }
+    ]
+  },
+
+  "MICROPHONE": {
+    "analysis_permissions": [
+      {
+        "permission": "RECORD_AUDIO",
+        "data_keywords": ["microphone", "audio", "voice", "sound", "record", "recording", "voice recording", "audio recording", "sound recording", "speech", "speech recognition", "voice recognition", "voice command", "voice input", "voice assistant", "transcribe", "transcription", "speech-to-text", "call recording", "voice message", "voice note", "listen", "spoken word", "acoustic"]
+      }
+    ]
+  },
+
+  "STORAGE": {
+    "analysis_permissions": [
+      {
+        "permission": "READ_MEDIA_IMAGES",
+        "data_keywords": ["photo", "photos", "image", "images", "picture", "pictures", "gallery", "photo gallery", "album", "photo album", "screenshot", "stored photo", "saved image", "photo library", "your photos", "device photos", "visual content"]
+      },
+      {
+        "permission": "READ_MEDIA_VIDEO",
+        "data_keywords": ["video", "videos", "movie", "movies", "clip", "video clip", "footage", "stored video", "saved video", "video library", "video gallery", "your videos"]
+      },
+      {
+        "permission": "READ_MEDIA_AUDIO",
+        "data_keywords": ["audio", "audio file", "music", "song", "songs", "sound file", "podcast", "voice recording", "stored audio", "saved audio", "audio library", "your music", "your audio"]
+      },
+      {
+        "permission": "READ_EXTERNAL_STORAGE",
+        "data_keywords": ["files", "all files", "any file", "file system", "documents", "document", "storage", "external storage", "device storage", "sd card", "downloads", "download folder", "attachments", "file access", "stored files", "saved files", "media files"]
+      }
+    ]
+  },
+
+  "CONTACTS": {
+    "analysis_permissions": [
+      {
+        "permission": "READ_CONTACTS",
+        "data_keywords": ["contact", "contacts", "contact list", "contact information", "contact details", "address book", "phonebook", "phone number", "phone numbers", "friend list", "people", "connections", "your contacts", "saved contacts"]
+      },
+      {
+        "permission": "GET_ACCOUNTS",
+        "data_keywords": ["account", "accounts", "google account", "microsoft account", "account information", "account details", "account name", "signed-in account", "linked account", "registered account", "email account", "email address", "email addresses", "account type", "user account", "login", "sign in", "sign-in", "authenticate", "authentication", "identity", "user identity", "profile"]
+      }
+    ]
+  },
+
+  "PHONE": {
+    "analysis_permissions": [
+      {
+        "permission": "READ_PHONE_STATE",
+        "data_keywords": ["device id", "device identifier", "device identification", "phone state", "imei", "sim", "sim card", "sim serial", "carrier", "network operator", "mobile operator", "device information", "hardware id", "hardware identifier", "unique identifier", "unique device id", "phone identity", "telephony", "mobile network"]
+      },
+      {
+        "permission": "READ_PHONE_NUMBERS",
+        "data_keywords": ["phone number", "your phone number", "mobile number", "telephone number", "device phone number", "sim phone number", "registered number"]
+      }
+    ]
+  },
+
+  "CALL_LOG": {
+    "analysis_permissions": [
+      {
+        "permission": "READ_CALL_LOG",
+        "data_keywords": ["call log", "call history", "call record", "call records", "phone call", "phone calls", "dialed number", "dialed call", "incoming call", "incoming calls", "outgoing call", "outgoing calls", "missed call", "missed calls", "call duration", "call length", "call frequency", "call metadata", "call detail", "call information", "your calls", "telephony log"]
+      }
+    ]
+  },
+
+  "CALENDAR": {
+    "analysis_permissions": [
+      {
+        "permission": "READ_CALENDAR",
+        "data_keywords": ["calendar", "calendar data", "calendar information", "calendar event", "calendar events", "event", "events", "your events", "appointment", "appointments", "schedule", "your schedule", "meeting", "meetings", "reminder", "reminders", "due date", "deadline", "task", "tasks", "to-do", "booking", "bookings"]
+      }
+    ]
+  }
+}
