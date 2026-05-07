@@ -68,3 +68,46 @@ class LabelResult(BaseModel):
 
 class DataCategoryResult(BaseModel):
     detected_labels: Dict[str, LabelResult]
+
+
+# ---------------------------------------------------------------------------
+# Module: Consistency Analyzer (policy ↔ permission consistency check)
+# ---------------------------------------------------------------------------
+
+class PermissionFinding(BaseModel):
+    """Kết quả consistency cho 1 Android permission."""
+    permission: str
+    policy_status: str              # "collected" | "denied" | "unclear" | "not_mentioned"
+    app_has_permission: bool
+    consistency: str                # "MATCH" | "MISMATCH" | "PARTIAL" | "INFO"
+    severity: str                   # "HIGH" | "MEDIUM" | "LOW" | "NONE"
+    confidence: float
+    evidence: List[str] = []
+    negated_evidence: List[str] = []
+
+
+class LabelFinding(BaseModel):
+    """Kết quả consistency cho 1 data category label."""
+    detected: bool
+    confidence: float
+    policy_status: str              # "mentioned" | "denied" | "unclear" | "not_mentioned"
+    evidence: List[str] = []
+    negated_evidence: List[str] = []
+    consistency: Optional[str] = None   # null khi có permission-level findings
+    severity: Optional[str] = None      # null khi có permission-level findings
+    permissions: List[PermissionFinding] = []
+
+
+class ConsistencySummary(BaseModel):
+    """Thống kê tổng hợp risk từ consistency check."""
+    high_risk_permissions: int = 0
+    medium_risk_permissions: int = 0
+    low_risk_permissions: int = 0
+    matched_permissions: int = 0
+    partial_permissions: int = 0
+
+
+class ConsistencyResult(BaseModel):
+    """Output chính của consistency analyzer."""
+    labels: Dict[str, LabelFinding]
+    summary: ConsistencySummary
