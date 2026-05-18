@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ── apk-parser (net.dongliu:apk-parser) ──────────────────────────────────────
+# Preserve all apk-parser classes used for DEX bytecode analysis.
+-keep class net.dongliu.apk.parser.** { *; }
+-dontwarn net.dongliu.apk.parser.**

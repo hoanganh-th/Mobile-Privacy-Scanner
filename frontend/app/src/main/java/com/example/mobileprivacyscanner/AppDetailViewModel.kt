@@ -12,13 +12,20 @@ import kotlinx.coroutines.launch
 
 /**
  * ViewModel for AppDetailActivity
- * Handles loading detailed information about a specific application including permissions
+ *
+ * Handles two sequential operations:
+ *  1. [loadAppDetails] – loads basic app info + permissions (fast, runs on Dispatchers.Default)
+ *  2. [scanTrackers]   – runs static APK analysis on Dispatchers.IO; triggered automatically
+ *                        after app details are loaded.
  *
  * @param application The application context
  */
 class AppDetailViewModel(application: Application) : AndroidViewModel(application) {
 
     private val packageManager: PackageManager = application.packageManager
+    private val trackerAnalyzer = TrackerAnalyzer(application)
+
+    // ── App details ───────────────────────────────────────────────────────────
 
     private val _appDetails = MutableLiveData<AppInfo?>()
     val appDetails: LiveData<AppInfo?> = _appDetails
@@ -35,8 +42,21 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
     private val _error = MutableLiveData<String>()
     val error: LiveData<String> = _error
 
+    // ── Tracker scan ──────────────────────────────────────────────────────────
+
+    private val _trackerScanResult = MutableLiveData<TrackerScanResult?>()
+    /** Null until the scan completes (or fails). */
+    val trackerScanResult: LiveData<TrackerScanResult?> = _trackerScanResult
+
+    private val _isScanning = MutableLiveData<Boolean>(false)
+    /** True while the APK is being analysed. */
+    val isScanning: LiveData<Boolean> = _isScanning
+
+    // ─────────────────────────────────────────────────────────────────────────
+
     /**
-     * Loads detailed information and permissions for a specific app
+     * Loads detailed information and permissions for a specific app, then
+     * automatically triggers [scanTrackers] once the basic info is ready.
      *
      * @param packageName The package name of the application to load
      */
@@ -70,11 +90,13 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
                 // Get declared permissions from manifest
                 val declaredPermissions = packageInfo.requestedPermissions?.toList() ?: emptyList()
 
-                // Tạo danh sách PermissionDetail
+                // Build PermissionDetail list
                 val permissionDetails = declaredPermissions.map { perm ->
                     try {
                         val permInfo = packageManager.getPermissionInfo(perm, 0)
-                        val isDangerous = (permInfo.protectionLevel and android.content.pm.PermissionInfo.PROTECTION_MASK_BASE) == android.content.pm.PermissionInfo.PROTECTION_DANGEROUS
+                        val isDangerous =
+                            (permInfo.protectionLevel and android.content.pm.PermissionInfo.PROTECTION_MASK_BASE) ==
+                                    android.content.pm.PermissionInfo.PROTECTION_DANGEROUS
                         PermissionDetail(perm, isDangerous)
                     } catch (e: Exception) {
                         PermissionDetail(perm, false)
@@ -98,6 +120,35 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
             } catch (e: Exception) {
                 _error.postValue(e.message ?: "Failed to load app details")
                 _isLoading.postValue(false)
+            }
+
+            // Start tracker scan after loading basic details (regardless of success/failure above)
+            scanTrackers(packageName)
+        }
+    }
+
+    /**
+     * Runs static APK analysis in the background using [TrackerAnalyzer].
+     * Publishes results to [trackerScanResult].
+     */
+    fun scanTrackers(packageName: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            _isScanning.postValue(true)
+            _trackerScanResult.postValue(null) // reset previous result
+            try {
+                val result = trackerAnalyzer.scanPackage(packageName)
+                _trackerScanResult.postValue(result)
+            } catch (e: Exception) {
+                _trackerScanResult.postValue(
+                    TrackerScanResult(
+                        packageName = packageName,
+                        apkPath = "",
+                        trackers = emptyList(),
+                        error = e.message ?: "Tracker scan failed"
+                    )
+                )
+            } finally {
+                _isScanning.postValue(false)
             }
         }
     }

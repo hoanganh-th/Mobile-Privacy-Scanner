@@ -2,4 +2,14 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Tracker category badge colours -->
+    <color name="tracker_analytics">#1565C0</color>       <!-- deep blue -->
+    <color name="tracker_advertising">#E65100</color>     <!-- deep orange -->
+    <color name="tracker_crash">#6A1B9A</color>           <!-- purple -->
+    <color name="tracker_fingerprinting">#B71C1C</color>  <!-- dark red -->
+    <color name="tracker_profiling">#37474F</color>       <!-- blue-grey -->
+    <color name="tracker_location">#2E7D32</color>        <!-- dark green -->
+    <color name="tracker_social">#1976D2</color>          <!-- blue -->
+    <color name="tracker_unknown">#757575</color>         <!-- grey -->
 </resources>
