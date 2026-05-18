@@ -1,11 +1,7 @@
 from pydantic import BaseModel
 from typing import List, Dict, Optional
 
-
-# ---------------------------------------------------------------------------
 # Module: Data Mapper (permission → data type mapping)
-# ---------------------------------------------------------------------------
-
 class DataTypeDetail(BaseModel):
     key: str
     label: str
@@ -18,7 +14,7 @@ class MappedPermission(BaseModel):
     short_name: str
     description: str
     data_types: List[DataTypeDetail]
-    dominant_sensitivty: str
+    dominant_sensitivity: str
     dominant_score: int
 
 
@@ -37,12 +33,9 @@ class DataMapperOutput(BaseModel):
     total_permissions_mapped: int
 
 
-# ---------------------------------------------------------------------------
 # Module: Data Category Detector (NLP policy analysis)
-# ---------------------------------------------------------------------------
-
 class PermissionResult(BaseModel):
-    """Kết quả phân tích cho 1 Android permission cụ thể."""
+    # Kết quả phân tích cho 1 Android permission cụ thể.
     name: str
     status: str                        # "collected" | "denied" | "unclear"
     confidence: float
@@ -51,14 +44,14 @@ class PermissionResult(BaseModel):
 
 
 class LabelLevelResult(BaseModel):
-    """Kết quả coarse-level (fallback khi không có permission-level)."""
+    # Kết quả coarse-level (fallback khi không có permission-level).
     status: str                        # "mentioned" | "denied" | "unclear" | "not_mentioned"
     evidence: List[str] = []
     negated_evidence: List[str] = []
 
 
 class LabelResult(BaseModel):
-    """Kết quả phân tích cho 1 data category label."""
+    # Kết quả phân tích cho 1 data category label.
     label: str
     detected: bool
     confidence: float
@@ -70,12 +63,9 @@ class DataCategoryResult(BaseModel):
     detected_labels: Dict[str, LabelResult]
 
 
-# ---------------------------------------------------------------------------
 # Module: Consistency Analyzer (policy ↔ permission consistency check)
-# ---------------------------------------------------------------------------
-
 class PermissionFinding(BaseModel):
-    """Kết quả consistency cho 1 Android permission."""
+    # Kết quả consistency cho 1 Android permission.
     permission: str
     policy_status: str              # "collected" | "denied" | "unclear" | "not_mentioned"
     app_has_permission: bool
@@ -87,7 +77,7 @@ class PermissionFinding(BaseModel):
 
 
 class LabelFinding(BaseModel):
-    """Kết quả consistency cho 1 data category label."""
+    # Kết quả consistency cho 1 data category label.
     detected: bool
     confidence: float
     policy_status: str              # "mentioned" | "denied" | "unclear" | "not_mentioned"
@@ -99,15 +89,17 @@ class LabelFinding(BaseModel):
 
 
 class ConsistencySummary(BaseModel):
-    """Thống kê tổng hợp risk từ consistency check."""
+    # Thống kê tổng hợp risk từ consistency check.
     high_risk_permissions: int = 0
     medium_risk_permissions: int = 0
     low_risk_permissions: int = 0
     matched_permissions: int = 0
     partial_permissions: int = 0
+    mismatched_permissions: int = 0
+    info_permissions: int = 0
 
 
 class ConsistencyResult(BaseModel):
-    """Output chính của consistency analyzer."""
+    # Output chính của consistency analyzer.
     labels: Dict[str, LabelFinding]
     summary: ConsistencySummary
