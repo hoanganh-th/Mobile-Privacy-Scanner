@@ -52,6 +52,17 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
     /** True while the APK is being analysed. */
     val isScanning: LiveData<Boolean> = _isScanning
 
+    // ── Upload result ─────────────────────────────────────────────────────────
+
+    private val _uploadResult = MutableLiveData<ApiService.ApiResult?>()
+    /**
+     * Kết quả gửi payload lên backend.
+     * - null  : chưa gửi
+     * - Success: gửi thành công
+     * - Error  : gửi thất bại
+     */
+    val uploadResult: LiveData<ApiService.ApiResult?> = _uploadResult
+
     // ─────────────────────────────────────────────────────────────────────────
 
     /**
@@ -97,9 +108,12 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
                         val isDangerous =
                             (permInfo.protectionLevel and android.content.pm.PermissionInfo.PROTECTION_MASK_BASE) ==
                                     android.content.pm.PermissionInfo.PROTECTION_DANGEROUS
-                        PermissionDetail(perm, isDangerous)
+                        PermissionDetail(
+                            name = perm,
+                            isDangerous = isDangerous
+                        )
                     } catch (e: Exception) {
-                        PermissionDetail(perm, false)
+                        PermissionDetail(name = perm, isDangerous = false)
                     }
                 }
 
@@ -129,33 +143,76 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
 
     /**
      * Runs static APK analysis in the background using [TrackerAnalyzer].
-     * Publishes results to [trackerScanResult].
+     * After the scan, automatically assembles [ScanPayload] and sends it
+     * to the backend via [ApiService].
+     *
+     * Publishes results to [trackerScanResult] and [uploadResult].
      */
     fun scanTrackers(packageName: String) {
         viewModelScope.launch(Dispatchers.IO) {
             _isScanning.postValue(true)
-            _trackerScanResult.postValue(null) // reset previous result
-            try {
-                val result = trackerAnalyzer.scanPackage(packageName)
-                _trackerScanResult.postValue(result)
+            _uploadResult.postValue(null) // reset previous upload result
+            _trackerScanResult.postValue(null) // reset previous scan result
+
+            val scanResult: TrackerScanResult = try {
+                trackerAnalyzer.scanPackage(packageName)
             } catch (e: Exception) {
-                _trackerScanResult.postValue(
-                    TrackerScanResult(
-                        packageName = packageName,
-                        apkPath = "",
-                        trackers = emptyList(),
-                        error = e.message ?: "Tracker scan failed"
-                    )
+                TrackerScanResult(
+                    packageName = packageName,
+                    apkPath = "",
+                    trackers = emptyList(),
+                    error = e.message ?: "Tracker scan failed"
                 )
-            } finally {
-                _isScanning.postValue(false)
+            }
+
+            _trackerScanResult.postValue(scanResult)
+            _isScanning.postValue(false)
+
+            // ── Gửi payload lên backend (chỉ khi scan không bị lỗi) ───────────
+            if (!scanResult.hasFailed) {
+                val appInfo = _appDetails.value
+                val permissions = _permissionDetails.value
+                if (appInfo != null && permissions != null) {
+                    val payload = PayloadBuilder.build(
+                        appInfo = appInfo,
+                        permissionDetails = permissions,
+                        trackerResult = scanResult,
+                        packageManager = packageManager
+                    )
+                    
+                    val jsonPayload = ApiService.toJson(payload)
+                    
+                    // 1. In ra Logcat để xem trực tiếp trên Android Studio
+                    android.util.Log.d("AppDetailViewModel", "Sending payload: $jsonPayload")
+                    
+                    // 2. Lưu ra file JSON trong bộ nhớ máy (cache) để dễ dàng copy/xem
+                    try {
+                        val file = java.io.File(getApplication<Application>().cacheDir, "payload_${appInfo.packageName}.json")
+                        file.writeText(jsonPayload)
+                        android.util.Log.d("AppDetailViewModel", "Đã lưu file JSON tại: ${file.absolutePath}")
+                    } catch (e: Exception) {
+                        android.util.Log.e("AppDetailViewModel", "Lỗi khi lưu file JSON", e)
+                    }
+
+                    // 3. Gửi API
+                    val apiResult = ApiService.sendScanPayload(payload)
+                    _uploadResult.postValue(apiResult)
+                } else {
+                    android.util.Log.w(
+                        "AppDetailViewModel",
+                        "Skipping upload – appInfo or permissions not yet available"
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * Thông tin chi tiết về permission, bao gồm tên và cờ nguy hiểm
+ * Thông tin chi tiết về một Android permission.
+ *
+ * @param name            Tên đầy đủ (e.g. "android.permission.CAMERA")
+ * @param isDangerous     true nếu protectionLevel == DANGEROUS
  */
 data class PermissionDetail(
     val name: String,

@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
+    <!-- Required for sending scan data to the backend -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Package visibility for Android 11+ -->
     <queries>
         <package android:name="com.android.settings" />
