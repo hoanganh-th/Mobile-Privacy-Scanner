@@ -1,10 +1,6 @@
-"""
-pipeline/data_mapper.py
-
-Nhận vào danh sách permission string từ client.
-Tra cứu permission_data_map.json → gắn data_type + sensitivity score.
-Trả về DataMapperOutput (Pydantic model, định nghĩa trong schemas/response.py).
-"""
+# Nhận vào danh sách permission string từ client.
+# Tra cứu permission_data_map.json → gắn data_type + sensitivity score.
+# Trả về DataMapperOutput (Pydantic model, định nghĩa trong schemas/response.py).
 
 import json
 import logging
@@ -23,21 +19,16 @@ logger = logging.getLogger(__name__)
 _DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
-# ---------------------------------------------------------------------------
 # Load & cache JSON data
-# ---------------------------------------------------------------------------
-
 def _load_json(path: Path) -> dict:
     if not path.exists():
         raise FileNotFoundError(f"Data file not found: {path}")
     with path.open(encoding="utf-8") as f:
         return json.load(f)
 
-
 # Module-level cache — load một lần duy nhất khi import
 _PERMISSION_MAP: Optional[dict] = None
 _SENSITIVITY_MAP: Optional[dict] = None  # key → (level, score)
-
 
 def _get_permission_map() -> dict:
     global _PERMISSION_MAP
@@ -45,17 +36,9 @@ def _get_permission_map() -> dict:
         _PERMISSION_MAP = _load_json(_DATA_DIR / "permission_data_map.json")
     return _PERMISSION_MAP
 
-
 def _get_sensitivity_map() -> dict:
-    """
-    Build reverse index từ sensitivity_weights.json:
-        data_type_key → (level_name, score)
 
-    Ví dụ:
-        "precise_location" → ("high", 3)
-        "contacts"         → ("medium", 2)
-        "files"            → ("low", 1)
-    """
+    # Build reverse index từ sensitivity_weights.json: data_type_key → (level_name, score)
     global _SENSITIVITY_MAP
     if _SENSITIVITY_MAP is None:
         raw = _load_json(_DATA_DIR / "sensitivity_weights.json")
@@ -68,39 +51,23 @@ def _get_sensitivity_map() -> dict:
     return _SENSITIVITY_MAP
 
 
-# ---------------------------------------------------------------------------
 # Internal helpers
-# ---------------------------------------------------------------------------
-
 def _resolve_sensitivity(data_type_key: str) -> tuple:
-    """Trả về (level, score) cho một data_type key. Mặc định low/1 nếu không tìm thấy."""
+    # Trả về (level, score) cho một data_type key. Mặc định low/1 nếu không tìm thấy.
     return _get_sensitivity_map().get(data_type_key, ("low", 1))
 
 
 def _short_name(permission: str) -> str:
-    """'android.permission.CAMERA' → 'CAMERA'"""
+    # 'android.permission.CAMERA' → 'CAMERA'
     return permission.rsplit(".", 1)[-1]
 
 
-# ---------------------------------------------------------------------------
 # Public API
-# ---------------------------------------------------------------------------
-
 def map_permissions(permissions: list) -> DataMapperOutput:
-    """
-    Map danh sách Android permission sang data types kèm sensitivity score.
+    # Map danh sách Android permission sang data types kèm sensitivity score.
+    # Permission không có trong permission_data_map.json sẽ bị bỏ qua và log ở DEBUG.
+    # aggregated_data_types được sắp xếp theo score giảm dần, sau đó label tăng dần.
 
-    Args:
-        permissions: Danh sách permission string từ client
-                     vd: ["android.permission.CAMERA", "android.permission.READ_SMS"]
-
-    Returns:
-        DataMapperOutput — validated Pydantic model, sẵn sàng serialize thành JSON.
-
-    Behavior:
-        - Permission không có trong permission_data_map.json sẽ bị bỏ qua và log ở DEBUG.
-        - aggregated_data_types được sắp xếp theo score giảm dần, sau đó label tăng dần.
-    """
     perm_map = _get_permission_map()
 
     mapped: list = []
@@ -116,7 +83,7 @@ def map_permissions(permissions: list) -> DataMapperOutput:
             skipped.append(perm)
             continue
 
-        # --- Build data_types list cho permission này ---
+        # Build data_types list cho permission này
         data_types: list = []
         dominant_score = 0
         dominant_level = "low"
@@ -138,7 +105,7 @@ def map_permissions(permissions: list) -> DataMapperOutput:
                 dominant_score = score
                 dominant_level = level
 
-            # --- Cập nhật aggregated index ---
+            # Cập nhật aggregated index
             if key not in aggregated:
                 aggregated[key] = {
                     "key": key,
@@ -158,7 +125,7 @@ def map_permissions(permissions: list) -> DataMapperOutput:
             dominant_score=dominant_score,
         ))
 
-    # --- Log các permission không tìm thấy ---
+    # Log các permission không tìm thấy
     if skipped:
         logger.debug(
             "map_permissions: %d permission(s) not found in map: %s",
@@ -166,7 +133,7 @@ def map_permissions(permissions: list) -> DataMapperOutput:
             skipped,
         )
 
-    # --- Build aggregated list, sort: score DESC, label ASC ---
+    # Build aggregated list, sort: score DESC, label ASC
     aggregated_list: list = sorted(
         [
             AggregatedDataType(
@@ -187,3 +154,48 @@ def map_permissions(permissions: list) -> DataMapperOutput:
         total_permissions_received=len(permissions),
         total_permissions_mapped=len(mapped),
     )
+
+
+
+# Test main
+def main():
+    """Simple test function to validate data_mapper module."""
+    import json as json_module
+
+    # Sample permissions to test
+    test_permissions = [
+        "android.permission.READ_CONTACTS",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.READ_SMS",
+        "android.permission.USE_SIP"
+    ]
+
+    print("=" * 80)
+    print("DATA MAPPER TEST")
+    print("=" * 80)
+    print(f"\nInput permissions ({len(test_permissions)}):")
+    for perm in test_permissions:
+        print(f"  - {perm}")
+
+    # Map permissions
+    result = map_permissions(test_permissions)
+
+    # Pretty print result
+    print("\n" + "=" * 80)
+    print("OUTPUT (JSON):")
+    print("=" * 80)
+    print(json_module.dumps(result.model_dump(), indent=2, ensure_ascii=False))
+
+    print("\n" + "=" * 80)
+    print("SUMMARY:")
+    print("=" * 80)
+    print(f"Total permissions received: {result.total_permissions_received}")
+    print(f"Total permissions mapped: {result.total_permissions_mapped}")
+    print(f"Total aggregated data types: {len(result.aggregated_data_types)}")
+    print(f"Highest sensitivity level: {result.aggregated_data_types[0].sensitivity if result.aggregated_data_types else 'N/A'}")
+    print("=" * 80 + "\n")
+
+
+if __name__ == "__main__":
+    main()

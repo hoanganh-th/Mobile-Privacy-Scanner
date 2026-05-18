@@ -34,10 +34,7 @@ from app.schemas.response import (
 
 logger = logging.getLogger(__name__)
 
-# ---------------------------------------------------------------------------
 # Constants
-# ---------------------------------------------------------------------------
-
 THRESHOLD = 0.5               # ngưỡng score cho cả label-level và sentence selection
 TOP_K = 5                     # số câu candidate tối đa per label
 NEGATION_WINDOW = 40          # ký tự trước keyword để check negation (substring window)
@@ -58,12 +55,9 @@ _DEFAULT_MODEL_PATH = _PROJECT_ROOT / "model"
 _DEFAULT_KEYWORD_MAP_PATH = _PROJECT_ROOT / "data" / "nlp_keyword_map.json"
 
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
-
 def _load_keyword_map(path: Path) -> dict:
-    """Load keyword map JSON, bỏ qua key _meta."""
+    # Load keyword map JSON, bỏ qua key _meta.
     if not path.exists():
         raise FileNotFoundError(f"Keyword map not found: {path}")
     with path.open(encoding="utf-8") as f:
@@ -134,15 +128,13 @@ def _assign_label_status(
     label_neg_sentences: List[str],
     bert_detected: bool,
 ) -> LabelLevelResult:
-    """
-    Gán status cho label theo priority:
-      1. Nếu có permission results → derive từ permission statuses
-      2. Nếu không → dựa vào label_keywords + negation
-      3. Nếu chỉ BERT → "unclear"
-      4. Nếu không có gì → "not_mentioned"
+    # Gán status cho label theo priority:
+    #   1. Nếu có permission results → derive từ permission statuses
+    #   2. Nếu không → dựa vào label_keywords + negation
+    #   3. Nếu chỉ BERT → "unclear"
+    #   4. Nếu không có gì → "not_mentioned"
+    # Returns: LabelLevelResult
 
-    Returns: LabelLevelResult
-    """
     # --- Priority 1: derive từ permission statuses ---
     if permission_results:
         statuses = {p.status for p in permission_results}
@@ -216,11 +208,7 @@ def _assign_label_status(
         negated_evidence=[],
     )
 
-
-# ---------------------------------------------------------------------------
 # DataCategoryDetector
-# ---------------------------------------------------------------------------
-
 class DataCategoryDetector:
     """
     Phân tích privacy policy sentences → DataCategoryResult.
@@ -260,30 +248,18 @@ class DataCategoryDetector:
         self.keyword_map = _load_keyword_map(kw_path)
         self._keyword_map_path = kw_path
 
-    # ------------------------------------------------------------------
     # Public: reload keyword map (hot-reload, không cần restart)
-    # ------------------------------------------------------------------
-
     def reload_keyword_map(self, path: Optional[str] = None) -> None:
-        """Reload keyword map từ disk. Dùng khi data team cập nhật JSON."""
+        # Reload keyword map từ disk. Dùng khi data team cập nhật JSON.
         kw_path = Path(path) if path else self._keyword_map_path
         self.keyword_map = _load_keyword_map(kw_path)
         logger.info("Keyword map reloaded from %s", kw_path)
 
-    # ------------------------------------------------------------------
+
     # Public: main entry point
-    # ------------------------------------------------------------------
-
+    # Phân tích danh sách câu từ privacy policy --> DataCategoryResult
     def analyze(self, sentences: List[str]) -> DataCategoryResult:
-        """
-        Phân tích danh sách câu từ privacy policy.
 
-        Args:
-            sentences: Danh sách câu đã qua policy_processor.
-
-        Returns:
-            DataCategoryResult luôn chứa đủ tất cả labels.
-        """
         if not sentences:
             return self._empty_result()
 
@@ -299,17 +275,12 @@ class DataCategoryDetector:
 
         return DataCategoryResult(detected_labels=detected_labels)
 
-    # ------------------------------------------------------------------
     # Tầng 1.1 — BERT Inference (batched)
-    # ------------------------------------------------------------------
-
     def _infer(self, sentences: List[str]) -> torch.Tensor:
-        """
-        Chạy BERT inference trên toàn bộ sentences.
-        Batching nếu N > BATCH_SIZE để tránh OOM.
-
-        Returns: Tensor [N × num_labels] (xác suất sau sigmoid), trên CPU.
-        """
+        # Chạy BERT inference trên toàn bộ sentences.
+        # Batching nếu N > BATCH_SIZE để tránh OOM.
+        # Returns: Tensor [N × num_labels] (xác suất sau sigmoid), trên CPU.
+        
         all_probs = []
 
         for start in range(0, len(sentences), BATCH_SIZE):
@@ -330,10 +301,7 @@ class DataCategoryDetector:
 
         return torch.cat(all_probs, dim=0)  # [N × num_labels]
 
-    # ------------------------------------------------------------------
     # Per-label processing
-    # ------------------------------------------------------------------
-
     def _process_label(
         self,
         label: str,
@@ -341,11 +309,11 @@ class DataCategoryDetector:
         sentences: List[str],
         scores: torch.Tensor,
     ) -> LabelResult:
-        """Xử lý trọn vẹn 1 label: selection → permission detection → label fallback."""
+        # Xử lý trọn vẹn 1 label: selection → permission detection → label fallback.
 
         col_scores = scores[:, col_idx]  # [N]
 
-        # --- Bước 1.2: Top-K selection ---
+        # Bước 1.2: Top-K selection
         candidates = self._select_top_k(sentences, col_scores)
 
         # Nếu không có câu nào >= THRESHOLD → not detected
@@ -363,20 +331,20 @@ class DataCategoryDetector:
                 ),
             )
 
-        # --- Confidence (max score từ candidates) ---
+        # Confidence (max score từ candidates)
         confidence = candidates[0][1]  # đã sort desc
 
-        # --- Bước 1.3: Permission-level keyword matching + negation ---
+        # Bước 1.3: Permission-level keyword matching + negation
         permission_results = self._detect_permissions_with_negation(
             label, candidates
         )
 
-        # --- Bước 1.4: Label-level keyword matching + negation ---
+        # Bước 1.4: Label-level keyword matching + negation
         label_pos, label_neg = self._check_label_keywords(
             label, candidates
         )
 
-        # --- Bước 1.5: Assign label status ---
+        # Bước 1.5: Assign label status
         label_level = _assign_label_status(
             permission_results, label_pos, label_neg,
             bert_detected=True,
@@ -390,19 +358,15 @@ class DataCategoryDetector:
             label_level=label_level,
         )
 
-    # ------------------------------------------------------------------
     # Bước 1.2 — Top-K Selection
-    # ------------------------------------------------------------------
-
     @staticmethod
     def _select_top_k(
         sentences: List[str],
         col_scores: torch.Tensor,
     ) -> List[Tuple[str, float]]:
-        """
-        Lọc câu >= THRESHOLD, sort desc, giữ tối đa TOP_K.
-        Returns: [(sentence, score), ...] đã sort.
-        """
+        # Lọc câu >= THRESHOLD, sort desc, giữ tối đa TOP_K.
+        # Returns: [(sentence, score), ...] đã sort.
+
         mask = col_scores >= THRESHOLD
         if not mask.any():
             return []
@@ -422,10 +386,7 @@ class DataCategoryDetector:
 
         return result
 
-    # ------------------------------------------------------------------
     # Bước 1.3 — Permission Detection (permission-centric + per-keyword negation)
-    # ------------------------------------------------------------------
-
     def _detect_permissions_with_negation(
         self,
         label: str,
@@ -490,21 +451,15 @@ class DataCategoryDetector:
 
         return results
 
-    # ------------------------------------------------------------------
     # Bước 1.4 — Label-level Keyword Check (coarse-level fallback)
-    # ------------------------------------------------------------------
-
     def _check_label_keywords(
         self,
         label: str,
         candidates: List[Tuple[str, float]],
     ) -> Tuple[List[str], List[str]]:
-        """
-        Kiểm tra label_keywords (coarse) trong candidates.
-        Tách thành positive/negative sentences dựa trên negation.
-
-        Returns: (positive_sentences, negative_sentences)
-        """
+        # Kiểm tra label_keywords (coarse) trong candidates.
+        # Tách thành positive/negative sentences dựa trên negation.
+        # Returns: (positive_sentences, negative_sentences)
         label_config = self.keyword_map.get(label)
         if not label_config:
             return [], []
@@ -536,12 +491,9 @@ class DataCategoryDetector:
 
         return pos_sentences, neg_sentences
 
-    # ------------------------------------------------------------------
     # Helpers
-    # ------------------------------------------------------------------
-
     def _empty_result(self) -> DataCategoryResult:
-        """Trả về DataCategoryResult rỗng (khi không có sentences)."""
+        # Trả về DataCategoryResult rỗng (khi không có sentences).
         detected_labels = {}
         for label in self.label_names:
             detected_labels[label] = LabelResult(
