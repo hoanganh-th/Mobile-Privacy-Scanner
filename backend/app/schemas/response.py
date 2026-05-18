@@ -103,3 +103,69 @@ class ConsistencyResult(BaseModel):
     # Output chính của consistency analyzer.
     labels: Dict[str, LabelFinding]
     summary: ConsistencySummary
+
+
+# ──────────────────────────────────────────────
+# Module: Scorer (risk scoring)
+# ──────────────────────────────────────────────
+
+class PermissionScore(BaseModel):
+    """Điểm tiêu chí 1.1 — Permission count."""
+    total_permissions: int
+    dangerous_permissions: int
+    raw_score: float          # trước khi cap
+    score: float              # sau khi cap tại 10
+
+
+class TrackerScore(BaseModel):
+    """Điểm tiêu chí 1.2 — Tracker count & type."""
+    total_risky_trackers: int
+    count_score: float        # +1/tracker (max 5)
+    type_score: float         # theo loại (max 15)
+    raw_score: float
+    score: float              # cap tại 20
+
+
+class PermissionTrackerScore(BaseModel):
+    """Điểm tiêu chí 1 — Permission & Tracker tổng hợp (max 30)."""
+    permission: PermissionScore
+    tracker: TrackerScore
+    score: float              # permission.score + tracker.score, cap 30
+
+
+class SensitivityBreakdown(BaseModel):
+    """Breakdown theo mức độ nhạy cảm."""
+    high_count: int
+    medium_count: int
+    low_count: int
+
+
+class DataSensitivityScore(BaseModel):
+    """Điểm tiêu chí 2 — Data Sensitivity (max 30)."""
+    breakdown: SensitivityBreakdown
+    raw_score: float
+    score: float              # cap tại 30
+
+
+class ConsistencyFindingCount(BaseModel):
+    """Số lượng finding theo severity."""
+    high: int    # +15/finding
+    medium: int  # +10/finding
+    low: int     # +5/finding
+    none: int    # +0/finding
+
+
+class ConsistencyScore(BaseModel):
+    """Điểm tiêu chí 3 — Consistency (max 40)."""
+    findings: ConsistencyFindingCount
+    raw_score: float
+    score: float              # cap tại 40
+
+
+class RiskScoreResult(BaseModel):
+    """Kết quả chấm điểm tổng hợp trả về từ scorer."""
+    criterion_1: PermissionTrackerScore
+    criterion_2: DataSensitivityScore
+    criterion_3: ConsistencyScore
+    total_score: float        # criterion_1 + 2 + 3, range 0–100
+    risk_level: str           # "Low" | "Medium" | "High"

@@ -237,10 +237,15 @@ class DataCategoryDetector:
         logger.info("BERT model loaded on %s", self.device)
 
         # --- Label names từ model config (giữ thứ tự index) ---
+        # HuggingFace parse config.json → key có thể là int hoặc str tuỳ version
         id2label = self.model.config.id2label
-        self.label_names: List[str] = [
-            id2label[str(i)] for i in range(len(id2label))
-        ]
+        self.label_names: List[str] = []
+        for i in range(len(id2label)):
+            # Thử int key trước (HF default), fallback sang str key
+            label = id2label.get(i) or id2label.get(str(i))
+            if label is None:
+                raise KeyError(f"id2label missing key {i} (keys: {list(id2label.keys())[:5]})")
+            self.label_names.append(label)
         self.num_labels = len(self.label_names)
         logger.info("Labels (%d): %s", self.num_labels, self.label_names)
 
