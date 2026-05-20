@@ -63,6 +63,16 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
      */
     val uploadResult: LiveData<ApiService.ApiResult?> = _uploadResult
 
+    // ── Parsed ScanReport ─────────────────────────────────────────────────────
+
+    private val _scanReport = MutableLiveData<ScanReport?>()
+    /**
+     * Parsed ScanReport from the backend response.
+     * - null  : not yet received
+     * - non-null: ready to display in AnalysisResultActivity
+     */
+    val scanReport: LiveData<ScanReport?> = _scanReport
+
     // ─────────────────────────────────────────────────────────────────────────
 
     /**
@@ -197,6 +207,32 @@ class AppDetailViewModel(application: Application) : AndroidViewModel(applicatio
                     // 3. Gửi API
                     val apiResult = ApiService.sendScanPayload(payload)
                     _uploadResult.postValue(apiResult)
+                    
+                    // 4. Xử lý và lưu kết quả từ backend
+                    when (apiResult) {
+                        is ApiService.ApiResult.Success -> {
+                            android.util.Log.d("AppDetailViewModel", "✓ Backend response: ${apiResult.body}")
+                            // Lưu response ra file JSON
+                            try {
+                                val file = java.io.File(getApplication<Application>().cacheDir, "response_${appInfo.packageName}.json")
+                                file.writeText(apiResult.body ?: "{}")
+                                android.util.Log.d("AppDetailViewModel", "✓ Đã lưu response tại: ${file.absolutePath}")
+                            } catch (e: Exception) {
+                                android.util.Log.e("AppDetailViewModel", "✗ Lỗi khi lưu response JSON", e)
+                            }
+                            // Parse into ScanReport and post for UI
+                            try {
+                                val scanReport = com.google.gson.Gson()
+                                    .fromJson(apiResult.body, ScanReport::class.java)
+                                _scanReport.postValue(scanReport)
+                            } catch (e: Exception) {
+                                android.util.Log.e("AppDetailViewModel", "✗ Lỗi parse ScanReport", e)
+                            }
+                        }
+                        is ApiService.ApiResult.Error -> {
+                            android.util.Log.e("AppDetailViewModel", "✗ Backend error: ${apiResult.message}")
+                        }
+                    }
                 } else {
                     android.util.Log.w(
                         "AppDetailViewModel",

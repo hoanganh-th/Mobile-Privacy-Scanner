@@ -12,4 +12,49 @@
     <color name="tracker_location">#2E7D32</color>        <!-- dark green -->
     <color name="tracker_social">#1976D2</color>          <!-- blue -->
     <color name="tracker_unknown">#757575</color>         <!-- grey -->
+
+    <!-- ── Risk Level Colors ─────────────────────────────────────────── -->
+    <color name="risk_low">#22C55E</color>            <!-- green -->
+    <color name="risk_medium">#F97316</color>         <!-- orange -->
+    <color name="risk_high">#EF4444</color>           <!-- red -->
+    <color name="risk_critical">#991B1B</color>       <!-- dark red -->
+    <color name="risk_low_bg">#DCFCE7</color>         <!-- green bg -->
+    <color name="risk_medium_bg">#FFEDD5</color>      <!-- orange bg -->
+    <color name="risk_high_bg">#FEE2E2</color>        <!-- red bg -->
+    <color name="risk_critical_bg">#FEE2E2</color>    <!-- dark red bg -->
+
+    <!-- ── Sensitivity Colors ────────────────────────────────────────── -->
+    <color name="sensitivity_high">#EF4444</color>
+    <color name="sensitivity_high_bg">#FEE2E2</color>
+    <color name="sensitivity_medium">#F59E0B</color>
+    <color name="sensitivity_medium_bg">#FEF3C7</color>
+    <color name="sensitivity_low">#22C55E</color>
+    <color name="sensitivity_low_bg">#DCFCE7</color>
+
+    <!-- ── Severity / Consistency Colors ─────────────────────────────── -->
+    <color name="severity_high">#EF4444</color>
+    <color name="severity_high_bg">#FEE2E2</color>
+    <color name="severity_medium">#F97316</color>
+    <color name="severity_medium_bg">#FFEDD5</color>
+    <color name="severity_low">#F59E0B</color>
+    <color name="severity_low_bg">#FEF3C7</color>
+    <color name="severity_none">#22C55E</color>
+    <color name="severity_none_bg">#DCFCE7</color>
+
+    <!-- ── UI Surface Colors ─────────────────────────────────────────── -->
+    <color name="surface_bg">#F8FAFC</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="divider">#E2E8F0</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="text_hint">#94A3B8</color>
+    <color name="evidence_bg">#F3F4F6</color>
+    <color name="evidence_border">#D1D5DB</color>
+    <color name="score_track">#E2E8F0</color>
+    <color name="accent_blue">#3B82F6</color>
+    <color name="accent_blue_bg">#EFF6FF</color>
+    <color name="dangerous_badge">#EF4444</color>
+    <color name="dangerous_badge_bg">#FEE2E2</color>
+    <color name="safe_badge">#22C55E</color>
+    <color name="safe_badge_bg">#DCFCE7</color>
 </resources>

@@ -28,8 +28,16 @@ object ApiService {
      */
     private const val BASE_URL = "http://10.0.2.2:8000"
 
-    /** Endpoint nhận payload phân tích */
-    private const val ANALYZE_ENDPOINT = "$BASE_URL/api/v1/analyze"
+    /**
+     * Endpoint nhận payload phân tích.
+     * 
+     * Nếu gặp HTTP 404, thử các endpoint khác:
+     * - "/analyze"
+     * - "/api/analyze"
+     * - "/scan"
+     * - Xem backend logs hoặc curl http://localhost:8000/openapi.json
+     */
+    private const val ANALYZE_ENDPOINT = "$BASE_URL/api/v1/scan"
 
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
@@ -65,7 +73,11 @@ object ApiService {
     fun sendScanPayload(payload: ScanPayload): ApiResult {
         return try {
             val json = gson.toJson(payload)
-            android.util.Log.d("ApiService", "POST $ANALYZE_ENDPOINT\n$json")
+            android.util.Log.d("ApiService", "═══════════════════════════════════════")
+            android.util.Log.d("ApiService", "🔹 Sending API Request")
+            android.util.Log.d("ApiService", "📍 URL: $ANALYZE_ENDPOINT")
+            android.util.Log.d("ApiService", "📦 Payload size: ${json.length} bytes")
+            android.util.Log.d("ApiService", "═══════════════════════════════════════")
 
             val requestBody = json.toRequestBody(JSON_MEDIA_TYPE)
             val request = Request.Builder()
@@ -77,11 +89,14 @@ object ApiService {
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body?.string()
                 if (response.isSuccessful) {
-                    android.util.Log.d("ApiService", "Response ${response.code}: $body")
+                    android.util.Log.d("ApiService", "✅ Success - HTTP ${response.code}")
+                    android.util.Log.d("ApiService", "Response size: ${body?.length ?: 0} bytes")
                     ApiResult.Success(body)
                 } else {
                     val msg = "HTTP ${response.code}: ${response.message}"
-                    android.util.Log.w("ApiService", msg)
+                    android.util.Log.w("ApiService", "❌ Error - $msg")
+                    android.util.Log.w("ApiService", "⚠️  If HTTP 404: endpoint may be incorrect")
+                    android.util.Log.w("ApiService", "💡 Check backend logs or curl $ANALYZE_ENDPOINT")
                     ApiResult.Error(msg)
                 }
             }
@@ -101,4 +116,19 @@ object ApiService {
      * hữu ích khi debug hoặc log.
      */
     fun toJson(payload: ScanPayload): String = gson.toJson(payload)
+    
+    /**
+     * Debug helper: log the current endpoint being used
+     * Hữu ích khi troubleshooting HTTP 404 errors
+     */
+    fun getConfigInfo(): String {
+        return """
+            ┌─ API Configuration ─────────────────────┐
+            │ Base URL: $BASE_URL
+            │ Endpoint: $ANALYZE_ENDPOINT
+            │ Method: POST
+            │ Content-Type: application/json
+            └─────────────────────────────────────────┘
+        """.trimIndent()
+    }
 }

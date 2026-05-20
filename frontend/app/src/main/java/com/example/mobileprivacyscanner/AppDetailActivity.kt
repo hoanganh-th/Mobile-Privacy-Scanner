@@ -73,6 +73,7 @@ class AppDetailActivity : AppCompatActivity() {
         observePermissions()
         observeLoadingState()
         observeTrackerScan()
+        observeScanReport()
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -185,6 +186,19 @@ class AppDetailActivity : AppCompatActivity() {
                     binding.trackersRecyclerView.visibility = View.VISIBLE
                 }
             }
+        }
+    }
+
+    /**
+     * Observes the parsed ScanReport from the backend and launches AnalysisResultActivity.
+     */
+    private fun observeScanReport() {
+        viewModel.scanReport.observe(this) { report ->
+            report ?: return@observe
+            val json = com.google.gson.Gson().toJson(report)
+            val intent = android.content.Intent(this, AnalysisResultActivity::class.java)
+            intent.putExtra(AnalysisResultActivity.EXTRA_SCAN_REPORT_JSON, json)
+            startActivity(intent)
         }
     }
 }
