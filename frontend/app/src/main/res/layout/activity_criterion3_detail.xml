@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/surface_bg"
+    tools:context=".Criterion3DetailActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:elevation="0dp">
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/surface_bg"
+            app:title="@string/criterion3_title"
+            app:titleTextColor="@color/text_primary" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:paddingBottom="32dp">
+
+            <!-- Score Header -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                app:cardBackgroundColor="@color/card_bg">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/criterion3_title"
+                            android:textSize="17sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary" />
+                        <TextView
+                            android:id="@+id/criterion3Score"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/accent_blue"
+                            tools:text="10.0 / 40" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/criterion3Explanation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="13sp"
+                        android:textColor="@color/text_secondary"
+                        android:lineSpacingMultiplier="1.4"
+                        tools:text="Đánh giá chi tiết sự nhất quán giữa chính sách bảo mật và mã nguồn." />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Policy Status Banner -->
+            <LinearLayout
+                android:id="@+id/policyFoundBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_badge_green"
+                android:padding="14dp"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/policy_found"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/safe_badge" />
+                <TextView
+                    android:id="@+id/policyUrlButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/view_privacy_policy"
+                    android:textSize="12sp"
+                    android:textColor="@color/accent_blue"
+                    android:textStyle="bold"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/policyNotFoundBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_badge_red"
+                android:padding="14dp"
+                android:layout_marginBottom="16dp"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/policy_not_found"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/dangerous_badge" />
+                <TextView
+                    android:id="@+id/policyErrorText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="@color/dangerous_badge"
+                    android:layout_marginTop="4dp"
+                    tools:text="Không thể truy cập URL chính sách." />
+            </LinearLayout>
+
+            <!-- Findings Summary -->
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="@color/divider" android:layout_marginBottom="16dp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/findings_title"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:layout_marginBottom="10dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <!-- High findings -->
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:background="@drawable/bg_badge_red"
+                    android:orientation="vertical" android:padding="10dp"
+                    android:layout_marginEnd="4dp" android:gravity="center">
+                    <TextView android:id="@+id/highFindings"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textSize="22sp" android:textStyle="bold"
+                        android:textColor="@color/severity_high" tools:text="0" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/high_findings_label" android:textSize="10sp"
+                        android:textColor="@color/severity_high" android:gravity="center" />
+                </LinearLayout>
+
+                <!-- Medium findings -->
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:background="@drawable/bg_badge_orange"
+                    android:orientation="vertical" android:padding="10dp"
+                    android:layout_marginEnd="4dp" android:gravity="center">
+                    <TextView android:id="@+id/mediumFindings"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textSize="22sp" android:textStyle="bold"
+                        android:textColor="@color/severity_medium" tools:text="1" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/medium_findings_label" android:textSize="10sp"
+                        android:textColor="@color/severity_medium" android:gravity="center" />
+                </LinearLayout>
+
+                <!-- Low findings -->
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:background="@drawable/bg_badge_yellow"
+                    android:orientation="vertical" android:padding="10dp"
+                    android:layout_marginEnd="4dp" android:gravity="center">
+                    <TextView android:id="@+id/lowFindings"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textSize="22sp" android:textStyle="bold"
+                        android:textColor="@color/severity_low" tools:text="0" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/low_findings_label" android:textSize="10sp"
+                        android:textColor="@color/severity_low" android:gravity="center" />
+                </LinearLayout>
+
+                <!-- None findings -->
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:background="@drawable/bg_badge_green"
+                    android:orientation="vertical" android:padding="10dp"
+                    android:gravity="center">
+                    <TextView android:id="@+id/noneFindings"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textSize="22sp" android:textStyle="bold"
+                        android:textColor="@color/severity_none" tools:text="5" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/none_findings_label" android:textSize="10sp"
+                        android:textColor="@color/severity_none" android:gravity="center" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Match stats row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="20dp">
+                <TextView android:id="@+id/matchedText"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="12sp" android:textColor="@color/severity_none"
+                    android:gravity="center" tools:text="Khớp: 5" />
+                <TextView android:id="@+id/partialText"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="12sp" android:textColor="@color/severity_low"
+                    android:gravity="center" tools:text="Khớp một phần: 0" />
+                <TextView android:id="@+id/mismatchedText"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="12sp" android:textColor="@color/severity_high"
+                    android:gravity="center" tools:text="Không khớp: 1" />
+            </LinearLayout>
+
+            <!-- Consistency Labels List -->
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="@color/divider" android:layout_marginBottom="16dp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/consistency_labels_title"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:layout_marginBottom="10dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/consistencyLabelsRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                tools:listitem="@layout/item_consistency_label" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

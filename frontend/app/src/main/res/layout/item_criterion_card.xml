@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    item_criterion_card.xml
+    Each criterion summary card shown in the AnalysisResultActivity overview.
+    Contains: name, score bar, has_issue indicator, definition, summary_text.
+    Tap → navigates to the corresponding criterion detail screen.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_criteria_card"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_marginBottom="12dp">
+
+    <!-- Top row: Name + Issue Indicator -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp">
+
+        <TextView
+            android:id="@+id/criterionName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            tools:text="Mật độ Quyền &amp; Tracker" />
+
+        <!-- Issue indicator badge -->
+        <TextView
+            android:id="@+id/issueIndicator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="⚠ Cảnh báo"
+            tools:background="@drawable/bg_badge_red"
+            tools:textColor="@color/risk_high" />
+
+    </LinearLayout>
+
+    <!-- Definition (hint text) -->
+    <TextView
+        android:id="@+id/criterionDefinition"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="12sp"
+        android:textColor="@color/text_hint"
+        android:lineSpacingMultiplier="1.3"
+        android:layout_marginBottom="10dp"
+        tools:text="Đánh giá số lượng quyền nguy hiểm và các SDK theo dõi." />
+
+    <!-- Score Progress Bar row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <ProgressBar
+            android:id="@+id/scoreProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="8dp"
+            android:layout_weight="1"
+            android:max="100"
+            android:progressTint="@color/accent_blue"
+            android:progressBackgroundTint="@color/score_track"
+            tools:progress="42" />
+
+        <TextView
+            android:id="@+id/scoreText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="10dp"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            tools:text="12.5 / 30" />
+
+    </LinearLayout>
+
+    <!-- Summary text -->
+    <TextView
+        android:id="@+id/criterionSummary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="13sp"
+        android:textColor="@color/text_secondary"
+        android:lineSpacingMultiplier="1.3"
+        android:layout_marginBottom="12dp"
+        tools:text="Phát hiện 8 quyền nguy hiểm và 2 trackers rủi ro." />
+
+    <!-- View Details Button -->
+    <TextView
+        android:id="@+id/viewDetailsButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/view_details"
+        android:textSize="13sp"
+        android:textColor="@color/accent_blue"
+        android:textStyle="bold"
+        android:layout_gravity="end" />
+
+</LinearLayout>

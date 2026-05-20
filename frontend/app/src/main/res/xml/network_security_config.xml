@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Cho phép cleartext traffic đến emulator/localhost cho development -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Emulator: từ thiết bị ảo sang host computer -->
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <!-- Localhost -->
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <!-- Cho phép LAN IP nếu chạy trên thiết bị thực (thay thế YOUR_IP) -->
+        <!-- <domain includeSubdomains="true">192.168.1.100</domain> -->
+    </domain-config>
+
+    <!-- Bảo vệ tất cả các domain khác (yêu cầu HTTPS) -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">example.com</domain>
+    </domain-config>
+</network-security-config>
+
