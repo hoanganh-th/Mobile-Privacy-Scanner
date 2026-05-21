@@ -87,4 +87,13 @@
     <string name="evidence_title">Bằng chứng từ Chính sách:</string>
     <string name="negated_evidence_title">Phủ định:</string>
     <string name="no_consistency_data">Không có dữ liệu nhất quán.</string>
+
+    <!-- ── Analyze App Activity ────────────────────────────────────────────── -->
+    <string name="analyze_app_title">Phân Tích Ứng Dụng</string>
+    <string name="analyze_button">Phân Tích</string>
+    <string name="analyzing_in_progress">Đang phân tích ứng dụng…</string>
+
+    <!-- ── Criteria Summary Card ──────────────────────────────────────────── -->
+    <string name="max_score_format">/ %d</string>
+    <string name="percent_of_max_format">%d%% of max</string>
 </resources>

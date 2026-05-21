@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 
 /**
  * RecyclerView adapter for the criteria summary cards shown in AnalysisResultActivity.
- * Each card shows name, score bar, has_issue indicator, definition, summary_text.
+ * Each card shows name, score bar, definition.
  * Clicking a card calls [onCriterionClick] with the criterion id (e.g. "criterion_1").
  */
 class CriteriaAdapter(
@@ -28,11 +28,9 @@ class CriteriaAdapter(
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val name: TextView = view.findViewById(R.id.criterionName)
-        val issueIndicator: TextView = view.findViewById(R.id.issueIndicator)
         val definition: TextView = view.findViewById(R.id.criterionDefinition)
         val progress: ProgressBar = view.findViewById(R.id.scoreProgress)
         val scoreText: TextView = view.findViewById(R.id.scoreText)
-        val summary: TextView = view.findViewById(R.id.criterionSummary)
         val detailsBtn: TextView = view.findViewById(R.id.viewDetailsButton)
     }
 
@@ -48,24 +46,12 @@ class CriteriaAdapter(
 
         holder.name.text = item.name
         holder.definition.text = item.definition
-        holder.summary.text = item.summaryText
 
         // Score progress (scaled to max_score then mapped to 100)
         val pct = if (item.maxScore > 0) ((item.score / item.maxScore) * 100).toInt() else 0
         holder.progress.progress = pct
         holder.scoreText.text = ctx.getString(R.string.score_of, item.score, item.maxScore)
 
-        // Issue indicator
-        if (item.hasIssue) {
-            holder.issueIndicator.text = "⚠ Cảnh báo"
-            holder.issueIndicator.setBackgroundResource(R.drawable.bg_badge_red)
-            holder.issueIndicator.setTextColor(ContextCompat.getColor(ctx, R.color.dangerous_badge))
-        } else {
-            holder.issueIndicator.text = "✓ Tốt"
-            holder.issueIndicator.setBackgroundResource(R.drawable.bg_badge_green)
-            holder.issueIndicator.setTextColor(ContextCompat.getColor(ctx, R.color.safe_badge))
-        }
-        holder.issueIndicator.visibility = View.VISIBLE
 
         // Score progress tint
         val progressColor = ContextCompat.getColor(ctx,

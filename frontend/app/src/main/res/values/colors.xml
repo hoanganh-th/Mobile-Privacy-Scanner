@@ -41,6 +41,11 @@
     <color name="severity_none">#22C55E</color>
     <color name="severity_none_bg">#DCFCE7</color>
 
+    <!-- ── Criterion Card Background Colors ──────────────────────────── -->
+    <color name="bg_criterion_1">#FFE4E6</color>       <!-- light pink/red for security -->
+    <color name="bg_criterion_2">#DCF0FF</color>       <!-- light blue for sensitivity -->
+    <color name="bg_criterion_3">#FFF3CD</color>       <!-- light yellow for consistency -->
+
     <!-- ── UI Surface Colors ─────────────────────────────────────────── -->
     <color name="surface_bg">#F8FAFC</color>
     <color name="card_bg">#FFFFFF</color>

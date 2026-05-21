@@ -9,9 +9,11 @@ import com.example.mobileprivacyscanner.databinding.ItemAppBinding
  * RecyclerView Adapter for displaying installed applications
  *
  * @param onItemClick Lambda function called when an app item is clicked
+ * @param onAnalyzeClick Lambda function called when the analyze button is clicked
  */
 class AppAdapter(
-    private val onItemClick: (String) -> Unit
+    private val onItemClick: (String) -> Unit,
+    private val onAnalyzeClick: (String) -> Unit = {}
 ) : RecyclerView.Adapter<AppAdapter.AppViewHolder>() {
 
     private var appList: List<AppInfo> = emptyList()
@@ -32,7 +34,7 @@ class AppAdapter(
             parent,
             false
         )
-        return AppViewHolder(binding, onItemClick)
+        return AppViewHolder(binding, onItemClick, onAnalyzeClick)
     }
 
     override fun onBindViewHolder(holder: AppViewHolder, position: Int) {
@@ -46,10 +48,12 @@ class AppAdapter(
      *
      * @param binding The view binding for the item layout
      * @param onItemClick Lambda function for item click handling
+     * @param onAnalyzeClick Lambda function for analyze button click handling
      */
     inner class AppViewHolder(
         private val binding: ItemAppBinding,
-        private val onItemClick: (String) -> Unit
+        private val onItemClick: (String) -> Unit,
+        private val onAnalyzeClick: (String) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(appInfo: AppInfo) {
@@ -63,7 +67,12 @@ class AppAdapter(
                 // Set package name
                 packageName.text = appInfo.packageName
                 
-                // Set click listener
+                // Set analyze button click listener
+                analyzeButton.setOnClickListener {
+                    onAnalyzeClick(appInfo.packageName)
+                }
+                
+                // Set item click listener (whole card, but not the button)
                 root.setOnClickListener {
                     onItemClick(appInfo.packageName)
                 }
