@@ -5,24 +5,6 @@
     <string name="installed_apps">Installed Apps</string>
     <string name="no_apps">No apps found</string>
 
-    <!-- AppDetailActivity strings -->
-    <string name="app_details">App Details</string>
-    <string name="app_name_label">App Name:</string>
-    <string name="package_name_label">Package Name:</string>
-    <string name="version_name_label">Version Name:</string>
-    <string name="version_code_label">Version Code:</string>
-    <string name="permissions">Permissions</string>
-    <string name="no_permissions">No permissions declared</string>
-    <string name="basic_info">Basic Information</string>
-
-    <!-- Tracker Analysis strings -->
-    <string name="trackers_section_title">Tracker Analysis</string>
-    <string name="trackers_scanning">Analysing APK for trackers…</string>
-    <string name="trackers_none_found">✓ No trackers detected</string>
-    <string name="trackers_found">%d tracker(s) detected</string>
-    <string name="tracker_classes_matched">%d class(es) matched</string>
-    <string name="trackers_scan_error">Scan error: %s</string>
-    <string name="trackers_retry">Retry Scan</string>
 
     <!-- ── Analysis Result: Overview ──────────────────────────────────────── -->
     <string name="analysis_result_title">Kết Quả Phân Tích</string>

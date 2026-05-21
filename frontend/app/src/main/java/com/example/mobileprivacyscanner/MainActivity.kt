@@ -1,6 +1,9 @@
 package com.example.mobileprivacyscanner
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -30,6 +33,8 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: AppViewModel by viewModels()
     private val analysisViewModel: MainAnalysisViewModel by viewModels()
     private lateinit var appAdapter: AppAdapter
+    
+    private lateinit var packageChangeReceiver: PackageChangeReceiver
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +61,38 @@ class MainActivity : AppCompatActivity() {
         observeLoadingState()
         observeError()
         observeAnalysisResult()
+        
+        // Register broadcast receiver to listen for app installations/uninstallations
+        registerPackageChangeReceiver()
+     }
+     
+     override fun onDestroy() {
+         super.onDestroy()
+         // Unregister the broadcast receiver to prevent memory leaks
+         try {
+             unregisterReceiver(packageChangeReceiver)
+         } catch (e: IllegalArgumentException) {
+             // Receiver was not registered, ignore
+             android.util.Log.d("MainActivity", "Receiver was not registered")
+         }
+     }
+     
+     /**
+      * Register BroadcastReceiver to listen for package installation/uninstallation
+      */
+     private fun registerPackageChangeReceiver() {
+         packageChangeReceiver = PackageChangeReceiver(viewModel)
+         val intentFilter = IntentFilter().apply {
+             addAction(Intent.ACTION_PACKAGE_ADDED)
+             addAction(Intent.ACTION_PACKAGE_REMOVED)
+             addDataScheme("package")
+         }
+         
+         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+             registerReceiver(packageChangeReceiver, intentFilter, Context.RECEIVER_EXPORTED)
+         } else {
+             registerReceiver(packageChangeReceiver, intentFilter)
+         }
      }
 
      /**
@@ -127,6 +164,32 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, AnalysisResultActivity::class.java)
             intent.putExtra(AnalysisResultActivity.EXTRA_SCAN_REPORT_JSON, json)
             startActivity(intent)
+        }
+    }
+}
+
+/**
+ * BroadcastReceiver for listening to package installation and uninstallation events
+ * 
+ * Automatically refreshes the app list when new apps are installed or uninstalled
+ */
+class PackageChangeReceiver(private val viewModel: AppViewModel) : BroadcastReceiver() {
+    
+    override fun onReceive(context: Context?, intent: Intent?) {
+        if (intent == null) return
+        
+        val action = intent.action
+        val packageName = intent.data?.schemeSpecificPart
+        
+        when (action) {
+            Intent.ACTION_PACKAGE_ADDED -> {
+                android.util.Log.d("PackageChangeReceiver", "App installed: $packageName")
+                viewModel.refreshAppList()
+            }
+            Intent.ACTION_PACKAGE_REMOVED -> {
+                android.util.Log.d("PackageChangeReceiver", "App uninstalled: $packageName")
+                viewModel.refreshAppList()
+            }
         }
     }
 }
