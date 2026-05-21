@@ -93,22 +93,16 @@ _RISK_LEVELS = [
 # ─── Tiêu chí 1.1: Permissions ───────────────────────────────────────────────
 
 def _score_permissions(
-    data_mapper_output: DataMapperOutput,
+    all_permission_names: List[str],
     dangerous_permission_names: List[str],
 ) -> PermissionScore:
     """
     Tính điểm tiêu chí 1.1.
 
-    Dùng total_permissions_received (tổng số quyền app yêu cầu) và
+    Dùng len(all_permission_names) (tổng số quyền app yêu cầu) và
     số lượng quyền dangerous từ request payload.
-
-    Lưu ý: DataMapperOutput chỉ chứa các permission map được (dangerous permissions
-    thuộc nhóm nhạy cảm). Để đếm TỔNG SỐ permission (kể cả normal), cần
-    truyền thêm danh sách quyền gốc. Ở đây dùng total_permissions_received
-    từ DataMapperOutput (= len(tất cả permissions gửi lên map).
-    Dangerous count lấy từ caller (từ request payload is_dangerous flag).
     """
-    total_count = data_mapper_output.total_permissions_received
+    total_count = len(all_permission_names)
     dangerous_count = len(dangerous_permission_names)
 
     # +0.5 mỗi quyền, tối đa 5 điểm
@@ -328,6 +322,7 @@ def _classify_risk(total_score: float) -> str:
 
 def calculate_risk_score(
     data_mapper_output: DataMapperOutput,
+    all_permission_names: List[str],
     dangerous_permission_names: List[str],
     trackers: List[TrackerItem],
     consistency_result: ConsistencyResult,
@@ -337,7 +332,9 @@ def calculate_risk_score(
 
     Args:
         data_mapper_output:         Kết quả từ DataMapper (permission → data type mapping).
-                                    Dùng cho Tiêu chí 1.1 và Tiêu chí 2.
+                                    Dùng cho Tiêu chí 2.
+        all_permission_names:       Danh sách tất cả các quyền từ payload.
+                                    Dùng để đếm tổng số permissions cho Tiêu chí 1.1.
         dangerous_permission_names: Danh sách tên các quyền is_dangerous=True từ payload.
                                     Dùng để đếm số dangerous permissions cho Tiêu chí 1.1.
         trackers:                   Danh sách TrackerItem từ payload.
@@ -349,7 +346,7 @@ def calculate_risk_score(
         RiskScoreResult với điểm từng tiêu chí, tổng điểm, và mức độ rủi ro.
     """
     # Tiêu chí 1: Permission & Tracker
-    perm_score    = _score_permissions(data_mapper_output, dangerous_permission_names)
+    perm_score    = _score_permissions(all_permission_names, dangerous_permission_names)
     tracker_score = _score_trackers(trackers)
     criterion_1   = _score_criterion_1(perm_score, tracker_score)
 

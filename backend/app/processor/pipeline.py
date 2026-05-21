@@ -8,15 +8,18 @@ Trách nhiệm:
   1. Nhận ScanPayloadRequest raw từ API layer.
   2. Gọi từng processor theo thứ tự phụ thuộc.
   3. Truyền kết quả trung gian sang Scorer để tính điểm.
-  4. Đóng gói toàn bộ thành ScanReport — response duy nhất cho frontend.
+  4. Gọi Explainer để sinh dữ liệu UI-ready.
+  5. Đóng gói toàn bộ thành ScanReport — response duy nhất cho frontend.
 
 Thiết kế:
-  - pipeline.py  = Orchestrator (biết thứ tự gọi, biết ai cần gì).
-  - scorer.py    = Pure calculator (không biết pipeline, chỉ nhận data đã xử lý).
-  - Tách rõ: API layer chỉ gọi run_pipeline(), không trực tiếp gọi processor.
+  - pipeline.py  = Orchestrator.
+  - scorer.py    = Pure calculator.
+  - explainer.py = UI data builder.
+  - Tách rõ: API layer chỉ gọi run_pipeline().
 """
 
 import logging
+from pathlib import Path
 from typing import Optional
 
 from pydantic import BaseModel
@@ -28,17 +31,22 @@ from app.schemas.response import (
     ConsistencySummary,
     RiskScoreResult,
     DataCategoryResult,
+    ScanReportDisplay,
 )
 from app.processor.data_mapper import map_permissions
 from app.processor.policy_processor import process_policy_text
-from app.processor.consistency_analyzer import check_consistency
+from app.processor.consistency_analyzer import check_consistency, _load_label_permission_map
 from app.processor.scorer import calculate_risk_score
+from app.processor.explainer import build_display
 from app.service.policy_fetcher import get_policy
 
 # DataCategoryDetector được inject qua dependency (singleton)
 from app.processor.data_category_detector import DataCategoryDetector
 
 logger = logging.getLogger(__name__)
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_DEFAULT_KEYWORD_MAP_PATH = _PROJECT_ROOT / "data" / "nlp_keyword_map.json"
 
 
 # ─── Response model cho toàn bộ pipeline ─────────────────────────────────────
@@ -47,24 +55,27 @@ class ScanReport(BaseModel):
     """
     Kết quả phân tích tổng hợp trả về frontend.
 
-    Chứa đầy đủ output của từng module để frontend có thể
-    hiển thị chi tiết theo từng tab/section.
+    Chứa raw output của từng module (data_mapper, consistency, score)
+    và display — dữ liệu UI-ready đã được explainer tổng hợp sẵn.
     """
     # Metadata ứng dụng (echo lại từ request)
     package_name: str
     app_name: str
+    version_name: str
+    version_code: int
 
-    # Kết quả từng module phân tích
+    # Raw output từng module (giữ để debug / frontend nâng cao)
     data_mapper: DataMapperOutput
     consistency: ConsistencyResult
-
-    # Kết quả chấm điểm
     score: RiskScoreResult
 
     # Trạng thái pipeline
     policy_available: bool
     policy_url: Optional[str] = None
     policy_error: Optional[str] = None
+
+    # UI-ready data (explainer tổng hợp)
+    display: ScanReportDisplay
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -118,7 +129,10 @@ async def run_pipeline(
     # ── Step 1: Data Mapper ──────────────────────────────────────────────────
     # Chỉ map dangerous permissions → DataType (theo scoring_framework.md)
     logger.debug("Step 1: DataMapper — %d dangerous permissions", len(dangerous_permission_names))
-    data_mapper_output: DataMapperOutput = map_permissions(dangerous_permission_names)
+    data_mapper_output: DataMapperOutput = map_permissions(
+        permissions=dangerous_permission_names,
+        total_permissions_count=len(all_permission_names)
+    )
 
     # ── Step 2: Policy Fetcher ───────────────────────────────────────────────
     policy_available = False
@@ -182,9 +196,30 @@ async def run_pipeline(
     logger.debug("Step 6: Scorer — calculating risk score")
     risk_score: RiskScoreResult = calculate_risk_score(
         data_mapper_output=data_mapper_output,
+        all_permission_names=all_permission_names,
         dangerous_permission_names=dangerous_permission_names,
         trackers=trackers,
         consistency_result=consistency_result,
+    )
+
+    # ── Step 7: Explainer — build UI-ready display data ──────────────────────
+    logger.debug("Step 7: Explainer — building display data")
+    try:
+        label_perm_map = _load_label_permission_map(_DEFAULT_KEYWORD_MAP_PATH)
+    except Exception as e:
+        logger.warning("Explainer: could not load label_perm_map: %s", e)
+        label_perm_map = {}
+
+    display_data: ScanReportDisplay = build_display(
+        all_permissions=app_data.permissions.list,
+        trackers=trackers,
+        data_mapper=data_mapper_output,
+        consistency=consistency_result,
+        score=risk_score,
+        label_perm_map=label_perm_map,
+        policy_available=policy_available,
+        policy_url=policy_url,
+        policy_error=policy_error,
     )
 
     logger.info(
@@ -196,10 +231,13 @@ async def run_pipeline(
     return ScanReport(
         package_name=package_name,
         app_name=app_name,
+        version_name=app_data.version_name,
+        version_code=app_data.version_code,
         data_mapper=data_mapper_output,
         consistency=consistency_result,
         score=risk_score,
         policy_available=policy_available,
         policy_url=policy_url,
         policy_error=policy_error,
+        display=display_data,
     )

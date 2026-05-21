@@ -63,7 +63,7 @@ def _short_name(permission: str) -> str:
 
 
 # Public API
-def map_permissions(permissions: list) -> DataMapperOutput:
+def map_permissions(permissions: list, total_permissions_count: Optional[int] = None) -> DataMapperOutput:
     # Map danh sách Android permission sang data types kèm sensitivity score.
     # Permission không có trong permission_data_map.json sẽ bị bỏ qua và log ở DEBUG.
     # aggregated_data_types được sắp xếp theo score giảm dần, sau đó label tăng dần.
@@ -151,7 +151,7 @@ def map_permissions(permissions: list) -> DataMapperOutput:
     return DataMapperOutput(
         mapped=mapped,
         aggregated_data_types=aggregated_list,
-        total_permissions_received=len(permissions),
+        total_permissions_received=total_permissions_count if total_permissions_count is not None else len(permissions),
         total_permissions_mapped=len(mapped),
     )
 
