@@ -1,7 +1,6 @@
 package com.example.mobileprivacyscanner
 
 import android.os.Bundle
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.mobileprivacyscanner.databinding.ActivityCriterion2DetailBinding
@@ -16,7 +15,6 @@ import com.example.mobileprivacyscanner.databinding.ActivityCriterion2DetailBind
  *  - Header: score / 30 + explanation
  *  - Sensitivity stats (High / Medium / Low counts)
  *  - Aggregated data type cards (with permission chips)
- *  - Mapped permissions accordion (optional expand)
  */
 class Criterion2DetailActivity : AppCompatActivity() {
 
@@ -59,17 +57,5 @@ class Criterion2DetailActivity : AppCompatActivity() {
         binding.dataTypesRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.dataTypesRecyclerView.adapter = dataTypeAdapter
         dataTypeAdapter.submitList(c2.aggregatedDataTypes)
-
-        // Mapped permissions accordion
-        val mappedAdapter = MappedPermissionAdapter()
-        binding.mappedPermissionsRecyclerView.layoutManager = LinearLayoutManager(this)
-        binding.mappedPermissionsRecyclerView.adapter = mappedAdapter
-        mappedAdapter.submitList(c2.mappedPermissions)
-
-        binding.mappedPermissionsHeader.setOnClickListener {
-            val expanded = binding.mappedPermissionsRecyclerView.visibility == View.VISIBLE
-            binding.mappedPermissionsRecyclerView.visibility = if (expanded) View.GONE else View.VISIBLE
-            binding.mappedPermissionsToggle.text = if (expanded) "▼" else "▲"
-        }
     }
 }
