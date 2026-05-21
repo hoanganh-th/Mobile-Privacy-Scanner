@@ -36,10 +36,12 @@
 
     <!-- ── Criterion 1: Permissions & Trackers ────────────────────────────── -->
     <string name="criterion1_title">Mật Độ Quyền &amp; Tracker</string>
-    <string name="permissions_subsection">Phân Tích Quyền</string>
+    <string name="permissions_subsection">Permission Phát Hiện</string>
     <string name="trackers_subsection">Tracker Phát Hiện</string>
     <string name="total_permissions_label">Tổng Quyền</string>
     <string name="dangerous_permissions_label">Quyền Nguy Hiểm</string>
+    <string name="total_trackers_label">Tổng Tracker</string>
+    <string name="risky_trackers_label">Tracker Rủi Ro</string>
     <string name="permission_score_label">Điểm Quyền: %.1f</string>
     <string name="tracker_score_label">Điểm Tracker: %.1f</string>
     <string name="badge_dangerous">Nguy hiểm</string>

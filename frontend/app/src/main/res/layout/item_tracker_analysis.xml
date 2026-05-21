@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- item_tracker_analysis.xml: Tracker row with accordion for Criterion 1 detail -->
+<!-- item_tracker_analysis.xml: Tracker row with always-visible details -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -8,17 +8,14 @@
     android:background="@drawable/bg_criteria_card"
     android:layout_marginBottom="8dp">
 
-    <!-- Collapsed Header Row -->
+    <!-- Header Row -->
     <LinearLayout
         android:id="@+id/trackerHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:padding="14dp"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true">
+        android:padding="14dp">
 
         <!-- Category Badge + Name -->
         <LinearLayout
@@ -58,52 +55,11 @@
                     tools:text="Google Analytics" />
 
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/trackerRiskScore"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:textColor="@color/severity_medium"
-                tools:text="Rủi ro: +2" />
-
-        </LinearLayout>
-
-        <!-- Counted / Not counted badge + expand arrow -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-
-            <TextView
-                android:id="@+id/trackerCountedBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="3dp"
-                android:paddingBottom="3dp"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="4dp"
-                tools:text="Tính rủi ro"
-                tools:background="@drawable/bg_badge_red"
-                tools:textColor="@color/dangerous_badge" />
-
-            <TextView
-                android:id="@+id/expandArrow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="▼"
-                android:textSize="12sp"
-                android:textColor="@color/text_hint" />
-
         </LinearLayout>
 
     </LinearLayout>
 
-    <!-- Expanded Content (accordion body) -->
+    <!-- Expanded Content (always visible) -->
     <LinearLayout
         android:id="@+id/trackerExpandedContent"
         android:layout_width="match_parent"
@@ -112,7 +68,7 @@
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
         android:paddingBottom="14dp"
-        android:visibility="gone">
+        android:visibility="visible">
 
         <View
             android:layout_width="match_parent"
@@ -120,14 +76,35 @@
             android:background="@color/divider"
             android:layout_marginBottom="10dp" />
 
-        <TextView
-            android:id="@+id/trackerWebsite"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="12sp"
-            android:textColor="@color/accent_blue"
-            android:layout_marginBottom="6dp"
-            tools:text="Website: https://analytics.google.com" />
+            android:orientation="horizontal"
+            android:layout_marginBottom="6dp">
+
+            <TextView
+                android:id="@+id/trackerWebsiteLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary"
+                android:text="Website: "
+                android:layout_marginEnd="4dp" />
+
+            <TextView
+                android:id="@+id/trackerWebsite"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="12sp"
+                android:textColor="@color/accent_blue"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground"
+                android:padding="4dp"
+                tools:text="https://analytics.google.com" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/trackerSignatures"

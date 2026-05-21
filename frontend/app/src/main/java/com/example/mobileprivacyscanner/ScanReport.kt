@@ -107,7 +107,8 @@ data class Criterion1Display(
 data class PermissionItem(
     @SerializedName("name") val name: String,
     @SerializedName("short_name") val shortName: String,
-    @SerializedName("is_dangerous") val isDangerous: Boolean
+    @SerializedName("is_dangerous") val isDangerous: Boolean,
+    @SerializedName("description") val description: String? = null
 )
 
 data class TrackerItem(

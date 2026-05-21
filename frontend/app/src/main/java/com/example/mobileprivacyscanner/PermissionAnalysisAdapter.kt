@@ -11,7 +11,8 @@ import androidx.recyclerview.widget.RecyclerView
 
 /**
  * Adapter for the permission list in Criterion 1 detail.
- * Shows short_name, full name, and a "Dangerous" badge if is_dangerous == true.
+ * Shows short_name, full name, description (if available), and a "Dangerous" badge if is_dangerous == true.
+ * Dangerous permissions are displayed first.
  */
 class PermissionAnalysisAdapter :
     ListAdapter<PermissionItem, PermissionAnalysisAdapter.VH>(DIFF) {
@@ -27,6 +28,7 @@ class PermissionAnalysisAdapter :
         val icon: TextView = view.findViewById(R.id.permissionIcon)
         val shortName: TextView = view.findViewById(R.id.permissionShortName)
         val fullName: TextView = view.findViewById(R.id.permissionFullName)
+        val description: TextView = view.findViewById(R.id.permissionDescription)
         val badge: TextView = view.findViewById(R.id.dangerousBadge)
     }
 
@@ -43,14 +45,20 @@ class PermissionAnalysisAdapter :
         holder.shortName.text = item.shortName
         holder.fullName.text = item.name
 
+        // Show description if available
+        if (!item.description.isNullOrEmpty()) {
+            holder.description.text = item.description
+            holder.description.visibility = View.VISIBLE
+        } else {
+            holder.description.visibility = View.GONE
+        }
+
         if (item.isDangerous) {
             holder.icon.text = "⚠️"
-            holder.badge.text = ctx.getString(R.string.badge_dangerous)
-            holder.badge.setBackgroundResource(R.drawable.bg_badge_red)
-            holder.badge.setTextColor(ContextCompat.getColor(ctx, R.color.dangerous_badge))
-            holder.badge.visibility = View.VISIBLE
+            holder.icon.visibility = View.VISIBLE
+            holder.badge.visibility = View.GONE
         } else {
-            holder.icon.text = "🔒"
+            holder.icon.visibility = View.GONE
             holder.badge.visibility = View.GONE
         }
     }

@@ -3,6 +3,7 @@ package com.example.mobileprivacyscanner
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.mobileprivacyscanner.databinding.ActivityCriterion1DetailBinding
 
@@ -14,9 +15,9 @@ import com.example.mobileprivacyscanner.databinding.ActivityCriterion1DetailBind
  *
  * Sections:
  *  - Header: score / 30 + explanation
- *  - Permission stats (total vs dangerous counts)
- *  - Permission list with dangerous badges
- *  - Tracker accordion list
+ *  - Permission stats (total vs dangerous counts) with color-coded backgrounds
+ *  - Permission list with dangerous badges (dangerous first)
+ *  - Tracker accordion list with stats
  */
 class Criterion1DetailActivity : AppCompatActivity() {
 
@@ -49,19 +50,20 @@ class Criterion1DetailActivity : AppCompatActivity() {
         binding.criterion1Score.text = getString(R.string.score_of, c1.score, 30)
         binding.criterion1Explanation.text = c1.explanation
 
-        // Permission scores + stats
-        binding.permissionScoreLabel.text = getString(R.string.permission_score_label, c1.permissionScore)
+        // Combined statistics - Permission count
         binding.totalPermissionsCount.text = c1.totalPermissions.toString()
-        binding.dangerousPermissionsCount.text = c1.dangerousPermissions.toString()
+        updateStatCardColor(binding.permissionsStatCard, c1.totalPermissions)
 
-        // Permissions list
+        // Combined statistics - Tracker count
+        binding.totalTrackersCount.text = c1.trackers.size.toString()
+        updateStatCardColor(binding.totalTrackersStatCard, c1.trackers.size)
+
+        // Permissions list (sorted with dangerous first)
+        val sortedPermissions = c1.permissionList.sortedByDescending { it.isDangerous }
         val permAdapter = PermissionAnalysisAdapter()
         binding.permissionsRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.permissionsRecyclerView.adapter = permAdapter
-        permAdapter.submitList(c1.permissionList)
-
-        // Tracker score label
-        binding.trackerScoreLabel.text = getString(R.string.tracker_score_label, c1.trackerScore)
+        permAdapter.submitList(sortedPermissions)
 
         // Trackers list
         if (c1.trackers.isEmpty()) {
@@ -75,5 +77,20 @@ class Criterion1DetailActivity : AppCompatActivity() {
             binding.trackersRecyclerView.adapter = trackerAdapter
             trackerAdapter.submitList(c1.trackers)
         }
+    }
+
+    /**
+     * Updates stat card background color based on count:
+     * - 0: Green (safe)
+     * - 1-5: Yellow (warning)
+     * - >5: Red (danger)
+     */
+    private fun updateStatCardColor(layout: View, count: Int) {
+        val backgroundColor = when {
+            count == 0 -> ContextCompat.getColor(this, R.color.safe_badge_bg)
+            count <= 5 -> ContextCompat.getColor(this, R.color.severity_low_bg)
+            else -> ContextCompat.getColor(this, R.color.dangerous_badge_bg)
+        }
+        layout.setBackgroundColor(backgroundColor)
     }
 }

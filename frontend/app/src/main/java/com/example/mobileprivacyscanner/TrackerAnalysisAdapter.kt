@@ -1,5 +1,7 @@
 package com.example.mobileprivacyscanner
 
+import android.content.Intent
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 
 /**
  * Adapter for tracker items in Criterion 1 detail screen.
- * Each row has an accordion that expands to show website + signatures.
+ * Each row displays tracker information including website and signatures.
  */
 class TrackerAnalysisAdapter :
     ListAdapter<TrackerItem, TrackerAnalysisAdapter.VH>(DIFF) {
@@ -27,55 +29,49 @@ class TrackerAnalysisAdapter :
         val header: View = view.findViewById(R.id.trackerHeader)
         val categoryBadge: TextView = view.findViewById(R.id.trackerCategoryBadge)
         val name: TextView = view.findViewById(R.id.trackerName)
-        val riskScore: TextView = view.findViewById(R.id.trackerRiskScore)
-        val countedBadge: TextView = view.findViewById(R.id.trackerCountedBadge)
-        val expandArrow: TextView = view.findViewById(R.id.expandArrow)
-        val expandedContent: View = view.findViewById(R.id.trackerExpandedContent)
+        val websiteLabel: TextView = view.findViewById(R.id.trackerWebsiteLabel)
         val website: TextView = view.findViewById(R.id.trackerWebsite)
         val signatures: TextView = view.findViewById(R.id.trackerSignatures)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_tracker_analysis, parent, false)
-        return VH(v)
-    }
+     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+         val v = LayoutInflater.from(parent.context)
+             .inflate(R.layout.item_tracker_analysis, parent, false)
+         return VH(v)
+     }
 
-    override fun onBindViewHolder(holder: VH, position: Int) {
-        val ctx = holder.itemView.context
-        val item = getItem(position)
+     override fun onBindViewHolder(holder: VH, position: Int) {
+         val ctx = holder.itemView.context
+         val item = getItem(position)
 
-        holder.name.text = item.name
-        holder.riskScore.text = ctx.getString(R.string.risk_score_display, item.riskScore)
+         holder.name.text = item.name
 
-        // Category badge
-        val catColorRes = AnalysisUiUtils.getTrackerCategoryColorRes(item.category)
-        holder.categoryBadge.text = item.category.uppercase()
-        holder.categoryBadge.setBackgroundColor(ContextCompat.getColor(ctx, catColorRes))
+         // Category badge
+         val catColorRes = AnalysisUiUtils.getTrackerCategoryColorRes(item.category)
+         holder.categoryBadge.text = item.category.uppercase()
+         holder.categoryBadge.setBackgroundColor(ContextCompat.getColor(ctx, catColorRes))
 
-        // Counted badge
-        if (item.isCounted) {
-            holder.countedBadge.text = "Tính rủi ro"
-            holder.countedBadge.setBackgroundResource(R.drawable.bg_badge_red)
-            holder.countedBadge.setTextColor(ContextCompat.getColor(ctx, R.color.dangerous_badge))
-            holder.itemView.alpha = 1f
-        } else {
-            holder.countedBadge.text = ctx.getString(R.string.badge_not_counted)
-            holder.countedBadge.setBackgroundResource(R.drawable.bg_badge_green)
-            holder.countedBadge.setTextColor(ContextCompat.getColor(ctx, R.color.safe_badge))
-            holder.itemView.alpha = 0.6f
-        }
+         // Display website and signatures
+         holder.website.text = item.website
+         val sigsText = item.signaturesMatched.joinToString("\n")
+         holder.signatures.text = ctx.getString(R.string.signatures, sigsText)
 
-        // Expanded content
-        holder.website.text = ctx.getString(R.string.website_label, item.website)
-        val sigsText = item.signaturesMatched.joinToString("\n")
-        holder.signatures.text = ctx.getString(R.string.signatures, sigsText)
+         // Make website clickable to open URL
+         holder.website.setOnClickListener {
+             var url = item.website
+             if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                 url = "https://$url"
+             }
+             try {
+                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                 ctx.startActivity(intent)
+             } catch (e: Exception) {
+                 // If no browser available, silently fail
+             }
+         }
 
-        // Accordion toggle
-        holder.header.setOnClickListener {
-            val expanded = holder.expandedContent.visibility == View.VISIBLE
-            holder.expandedContent.visibility = if (expanded) View.GONE else View.VISIBLE
-            holder.expandArrow.text = if (expanded) "▼" else "▲"
-        }
-    }
+         // Header is no longer clickable
+         holder.header.isClickable = false
+         holder.header.isFocusable = false
+     }
 }

@@ -95,31 +95,22 @@
 
             </androidx.cardview.widget.CardView>
 
-            <!-- ── Permission Stats Row ── -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/permissions_subsection"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary"
-                android:layout_marginBottom="10dp" />
-
-            <!-- Sub-score + stats row -->
+            <!-- ── Combined Statistics Row ── -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="24dp">
 
                 <!-- Total Permissions Stat -->
                 <LinearLayout
+                    android:id="@+id/permissionsStatCard"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:background="@drawable/bg_stat_card"
                     android:orientation="vertical"
-                    android:padding="14dp"
+                    android:padding="16dp"
                     android:layout_marginEnd="8dp"
                     android:gravity="center">
 
@@ -136,52 +127,54 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/total_permissions_label"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textColor="@color/text_hint"
                         android:gravity="center" />
 
                 </LinearLayout>
 
-                <!-- Dangerous Permissions Stat -->
+                <!-- Total Trackers Stat -->
                 <LinearLayout
+                    android:id="@+id/totalTrackersStatCard"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_badge_red"
+                    android:background="@drawable/bg_stat_card"
                     android:orientation="vertical"
-                    android:padding="14dp"
+                    android:padding="16dp"
                     android:gravity="center">
 
                     <TextView
-                        android:id="@+id/dangerousPermissionsCount"
+                        android:id="@+id/totalTrackersCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textSize="28sp"
                         android:textStyle="bold"
-                        android:textColor="@color/dangerous_badge"
-                        tools:text="8" />
+                        android:textColor="@color/text_primary"
+                        tools:text="3" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/dangerous_permissions_label"
-                        android:textSize="11sp"
-                        android:textColor="@color/dangerous_badge"
+                        android:text="@string/total_trackers_label"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_hint"
                         android:gravity="center" />
 
                 </LinearLayout>
 
             </LinearLayout>
 
-            <!-- Permission Score Sub-label -->
+            <!-- ── Permission Section ── -->
             <TextView
-                android:id="@+id/permissionScoreLabel"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:textColor="@color/text_hint"
-                android:layout_marginBottom="8dp"
-                tools:text="Điểm Quyền: 5.5" />
+                android:text="@string/permissions_subsection"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:layout_marginBottom="12dp" />
+
 
             <!-- Permissions RecyclerView -->
             <androidx.recyclerview.widget.RecyclerView
@@ -197,33 +190,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/divider"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="16dp"
+                android:layout_marginTop="8dp" />
 
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="10dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/trackers_subsection"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary" />
-
-                <TextView
-                    android:id="@+id/trackerScoreLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_hint"
-                    tools:text="Điểm Tracker: 7.0" />
-
-            </LinearLayout>
+                android:text="@string/trackers_subsection"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:layout_marginBottom="12dp" />
 
             <!-- No trackers text -->
             <TextView
