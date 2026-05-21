@@ -7,8 +7,6 @@ from typing import List
 import spacy
 from langdetect import detect_langs, DetectorFactory, LangDetectException
 
-from app.service.policy_fetcher import get_policy
-
 DetectorFactory.seed = 0
 logger = logging.getLogger(__name__)
 
@@ -116,38 +114,3 @@ def process_text(text: str) -> List[str]:
 async def process_policy_text(text: str) -> List[str]:
     loop = asyncio.get_running_loop()
     return await loop.run_in_executor(None, process_text, text)
-
-if __name__ == "__main__":
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-    )
-
-    TEST_PACKAGES = [
-        "com.whatsapp",
-    ]
-
-    async def main():
-        for pkg in TEST_PACKAGES:
-            print(f"\n=== TEST: {pkg} ===")
-
-            # \#1: test module fetcher (get_policy \=\= get_policy_url \+ fetch_html \+ extract_text)
-            policy = await get_policy(pkg)
-            if not policy:
-                print("Fetcher: FAILED (no policy)")
-                continue
-
-            content_len = len(policy.get("content") or "")
-            print("Fetcher: OK")
-            print(f"  URL: {policy.get('url')}")
-            print(f"  Content length: {content_len}")
-
-            # \#2: test module processor (process_policy_text)
-            sentences = await process_policy_text(policy["content"])
-            print("Processor: OK")
-            print(f"  Sentences: {len(sentences)}")
-
-            for i, s in enumerate(sentences[:20], 1):
-                print(f"  {i}. {s}")
-
-    asyncio.run(main())

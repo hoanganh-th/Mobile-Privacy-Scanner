@@ -1,25 +1,12 @@
-"""
-processor/consistency_analyzer.py
+# Module kiểm tra consistency giữa privacy policy analysis và app permissions.
 
-Module kiểm tra consistency giữa privacy policy analysis và app permissions.
-
-Triết lý:
-  - Permission-level là nơi đánh giá consistency chính.
-  - Label-level chỉ dùng: grouping, fallback (khi không detect permission cụ thể),
-    và chứa coarse evidence.
-  - Không aggregate consistency cho label khi detect được nhiều permissions.
-  - Chỉ gán consistency ở label-level khi label KHÔNG detect được permission cụ thể
-    nhưng app có permission thuộc label đó.
-
-Input:
-  1. DataCategoryResult — output từ DataCategoryDetector
-  2. List[str]           — danh sách Android permissions của app
-
-Output:
-  ConsistencyResult — chi tiết consistency cho từng label + permission,
-                      kèm summary thống kê risk.
-"""
-
+# Triết lý:
+#   - Permission-level là nơi đánh giá consistency chính.
+#   - Label-level chỉ dùng: grouping, fallback (khi không detect permission cụ thể),
+#     và chứa coarse evidence.
+#   - Không aggregate consistency cho label khi detect được nhiều permissions.
+#   - Chỉ gán consistency ở label-level khi label KHÔNG detect được permission cụ thể
+#     nhưng app có permission thuộc label đó.
 import json
 import logging
 from pathlib import Path
@@ -38,19 +25,13 @@ from app.schemas.response import (
 logger = logging.getLogger(__name__)
 
 # Constants
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_KEYWORD_MAP_PATH = _PROJECT_ROOT / "data" / "nlp_keyword_map.json"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_KEYWORD_MAP_PATH = PROJECT_ROOT / "data" / "nlp_keyword_map.json"
 
 
-# Helpers
-def _load_label_permission_map(path: Path) -> Dict[str, List[str]]:
-    """
-    Load keyword map JSON và trích xuất mapping: label → list of permissions.
-
-    Dùng để biết label nào chứa permissions nào, phục vụ:
-      - Tìm permissions NOT in policy (not_mentioned)
-      - Xác định app permissions thuộc label nào
-    """
+# Hàm load keyword map JSON và trích xuất mapping: label → list of permissions.
+# Dùng để xác định permissions thuộc mỗi label, phục vụ cho việc đánh giá consistency.
+def load_label_permission_map(path: Path) -> Dict[str, List[str]]:
     if not path.exists():
         raise FileNotFoundError(f"Keyword map not found: {path}")
 
@@ -69,8 +50,8 @@ def _load_label_permission_map(path: Path) -> Dict[str, List[str]]:
     return label_perm_map
 
 
-# Permission-level consistency rules (Section V)
-def _evaluate_permission_consistency(
+# Permission-level consistency rules
+def evaluate_permission_consistency(
     policy_status: str,
     app_has_permission: bool,
 ) -> tuple:
@@ -105,7 +86,7 @@ def _evaluate_permission_consistency(
 
 # Label-level fallback consistency rules 
 
-def _evaluate_label_fallback_consistency(
+def evaluate_label_fallback_consistency(
     label_status: str,
     app_has_any_permission: bool,
 ) -> tuple:
@@ -137,7 +118,7 @@ def _evaluate_label_fallback_consistency(
 
 
 # Summary builder
-def _build_summary(labels: Dict[str, LabelFinding]) -> ConsistencySummary:
+def build_summary(labels: Dict[str, LabelFinding]) -> ConsistencySummary:
     # Tổng hợp thống kê từ kết quả consistency.
     # Đếm từ permission-level findings và label-level fallback findings.
     high_risk = 0
@@ -206,8 +187,8 @@ def check_consistency(
 ) -> ConsistencyResult:
 
     # Load label → permissions mapping
-    kw_path = Path(keyword_map_path) if keyword_map_path else _DEFAULT_KEYWORD_MAP_PATH
-    label_perm_map = _load_label_permission_map(kw_path)
+    kw_path = Path(keyword_map_path) if keyword_map_path else DEFAULT_KEYWORD_MAP_PATH
+    label_perm_map = load_label_permission_map(kw_path)
 
     # Normalize app permissions thành set (lookup nhanh)
     app_perm_set: Set[str] = set(app_permissions)
@@ -230,7 +211,7 @@ def check_consistency(
 
         # Nếu không có policy result cho label → tạo default
         if label_result is None:
-            labels_output[label] = _handle_missing_label(
+            labels_output[label] = handle_missing_label(
                 label, app_perms_in_label, known_permissions
             )
             continue
@@ -240,18 +221,18 @@ def check_consistency(
 
         if detected_perms:
             # RULE 1: Có permission-level → chỉ đánh giá ở permission-level
-            labels_output[label] = _handle_permission_level(
+            labels_output[label] = handle_permission_level(
                 label_result, detected_perms, app_perm_set,
                 known_permissions, app_perms_in_label,
             )
         else:
             # RULE 2: Không có permission-level → fallback label-level
-            labels_output[label] = _handle_label_fallback(
+            labels_output[label] = handle_label_fallback(
                 label_result, app_perms_in_label,
             )
 
     # Build summary
-    summary = _build_summary(labels_output)
+    summary = build_summary(labels_output)
 
     return ConsistencyResult(
         labels=labels_output,
@@ -259,30 +240,30 @@ def check_consistency(
     )
 
 # Handler: Permission-level (Rule 1)
-def _handle_permission_level(
+def handle_permission_level(
     label_result: LabelResult,
     detected_perms: List[PermissionResult],
     app_perm_set: Set[str],
     known_permissions: List[str],
     app_perms_in_label: List[str],
 ) -> LabelFinding:
-    """
-    Xử lý label có detected permissions (RULE 1).
 
-    - Đánh giá consistency cho mỗi detected permission.
-    - Tìm permissions thuộc label nhưng KHÔNG được detect (not_mentioned).
-    - KHÔNG gán consistency cho label (consistency=null, severity=null).
-    """
+    # Xử lý label có detected permissions (RULE 1).
+    #
+    # - Đánh giá consistency cho mỗi detected permission.
+    # - Tìm permissions thuộc label nhưng KHÔNG được detect (not_mentioned).
+    # - KHÔNG gán consistency cho label (consistency=null, severity=null).
+
     perm_findings: List[PermissionFinding] = []
 
     # Set các permissions đã detect trong policy
     detected_perm_names: Set[str] = {p.name for p in detected_perms}
 
-    # --- Đánh giá consistency cho mỗi detected permission ---
+    # Đánh giá consistency cho mỗi detected permission
     for perm_result in detected_perms:
         app_has = perm_result.name in app_perm_set
 
-        consistency, severity = _evaluate_permission_consistency(
+        consistency, severity = evaluate_permission_consistency(
             perm_result.status, app_has,
         )
 
@@ -308,7 +289,7 @@ def _handle_permission_level(
             continue  # app không có, policy không nhắc → skip (MATCH implicit)
 
         # App có permission nhưng policy không detect → MISMATCH MEDIUM
-        consistency, severity = _evaluate_permission_consistency(
+        consistency, severity = evaluate_permission_consistency(
             "not_mentioned", app_has,
         )
 
@@ -335,7 +316,7 @@ def _handle_permission_level(
     )
 
 # Handler: Label-level fallback (Rule 2)
-def _handle_label_fallback(
+def handle_label_fallback(
     label_result: LabelResult,
     app_perms_in_label: List[str],
 ) -> LabelFinding:
@@ -344,7 +325,7 @@ def _handle_label_fallback(
     # Fallback sang label-level consistency.
     app_has_any = len(app_perms_in_label) > 0
 
-    consistency, severity = _evaluate_label_fallback_consistency(
+    consistency, severity = evaluate_label_fallback_consistency(
         label_result.label_level.status, app_has_any,
     )
 
@@ -360,7 +341,7 @@ def _handle_label_fallback(
     )
 
 # Handler: Label không có trong policy result
-def _handle_missing_label(
+def handle_missing_label(
     label: str,
     app_perms_in_label: List[str],
     known_permissions: List[str],
@@ -370,7 +351,7 @@ def _handle_missing_label(
     # Coi như not_mentioned toàn bộ.
     app_has_any = len(app_perms_in_label) > 0
 
-    consistency, severity = _evaluate_label_fallback_consistency(
+    consistency, severity = evaluate_label_fallback_consistency(
         "not_mentioned", app_has_any,
     )
 

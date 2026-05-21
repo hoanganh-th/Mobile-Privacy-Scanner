@@ -35,7 +35,7 @@ from app.schemas.response import (
 )
 from app.processor.data_mapper import map_permissions
 from app.processor.policy_processor import process_policy_text
-from app.processor.consistency_analyzer import check_consistency, _load_label_permission_map
+from app.processor.consistency_analyzer import check_consistency, load_label_permission_map
 from app.processor.scorer import calculate_risk_score
 from app.processor.explainer import build_display
 from app.service.policy_fetcher import get_policy
@@ -205,7 +205,7 @@ async def run_pipeline(
     # ── Step 7: Explainer — build UI-ready display data ──────────────────────
     logger.debug("Step 7: Explainer — building display data")
     try:
-        label_perm_map = _load_label_permission_map(_DEFAULT_KEYWORD_MAP_PATH)
+        label_perm_map = load_label_permission_map(_DEFAULT_KEYWORD_MAP_PATH)
     except Exception as e:
         logger.warning("Explainer: could not load label_perm_map: %s", e)
         label_perm_map = {}

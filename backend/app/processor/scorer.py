@@ -1,21 +1,3 @@
-"""
-processor/scorer.py
-
-Module chấm điểm rủi ro quyền riêng tư ứng dụng di động.
-
-Nguyên tắc: Điểm càng cao, rủi ro càng lớn (0–100).
-
-Tham chiếu: scoring_framework.md
-
-Input (3 Pydantic models từ các processor upstream):
-  - DataMapperOutput       → Tiêu chí 1.1 (Permissions) + Tiêu chí 2 (Data Sensitivity)
-  - List[TrackerItem]      → Tiêu chí 1.2 (Trackers)
-  - ConsistencyResult      → Tiêu chí 3 (Consistency)
-
-Output:
-  - RiskScoreResult        → Điểm từng tiêu chí + tổng điểm + mức độ rủi ro
-"""
-
 import logging
 from typing import List
 
@@ -37,84 +19,76 @@ from app.schemas.response import (
 
 logger = logging.getLogger(__name__)
 
-# ─── Constants ────────────────────────────────────────────────────────────────
-
 # Tiêu chí 1.1 — Permissions
-_SCORE_PER_ANY_PERMISSION = 0.5
-_SCORE_PER_DANGEROUS_PERMISSION = 1.0
-_MAX_PERMISSION_COUNT_SCORE = 5.0
-_MAX_DANGEROUS_PERMISSION_SCORE = 5.0
-_MAX_PERMISSION_SCORE = 10.0
+SCORE_PER_ANY_PERMISSION = 0.5
+SCORE_PER_DANGEROUS_PERMISSION = 1.0
+MAX_PERMISSION_COUNT_SCORE = 5.0
+MAX_DANGEROUS_PERMISSION_SCORE = 5.0
+MAX_PERMISSION_SCORE = 10.0
 
-# Tiêu chí 1.2 — Trackers (điểm theo loại, per unique type detected)
-_TRACKER_TYPE_SCORES: dict = {
+# Tiêu chí 1.2 — Trackers
+TRACKER_TYPE_SCORES: dict = {
     "fingerprinting": 5,
     "profiling":      4,
     "location":       4,
     "advertising":    2,
     "social":         2,
     "analytics":      1,
-    # Các loại sau không cộng điểm:
-    # "crash_reporting": 0, "unknown": 0
+# "crash_reporting": 0, "unknown": 0
 }
-_SCORE_PER_TRACKER_INSTANCE = 1.0
-_MAX_TRACKER_COUNT_SCORE = 5.0
-_MAX_TRACKER_TYPE_SCORE = 15.0
-_MAX_TRACKER_SCORE = 20.0
+SCORE_PER_TRACKER_INSTANCE = 1.0
+MAX_TRACKER_COUNT_SCORE = 5.0
+MAX_TRACKER_TYPE_SCORE = 15.0
+MAX_TRACKER_SCORE = 20.0
 
 # Tiêu chí 1 tổng
-_MAX_CRITERION_1_SCORE = 30.0
+MAX_CRITERION_1_SCORE = 30.0
 
-# Tiêu chí 2 — Data Sensitivity (điểm theo DataType, từ scoring_framework.md)
-_SENSITIVITY_SCORE_MAP: dict = {
+# Tiêu chí 2 — Data Sensitivity
+SENSITIVITY_SCORE_MAP: dict = {
     "high":   8,
     "medium": 4,
     "low":    1,
 }
-_MAX_CRITERION_2_SCORE = 30.0
+MAX_CRITERION_2_SCORE = 30.0
 
 # Tiêu chí 3 — Consistency (điểm theo severity của mỗi finding)
-_SEVERITY_SCORE_MAP: dict = {
+SEVERITY_SCORE_MAP: dict = {
     "HIGH":   15,
     "MEDIUM": 10,
     "LOW":    5,
     "NONE":   0,
 }
-_MAX_CRITERION_3_SCORE = 40.0
+MAX_CRITERION_3_SCORE = 40.0
 
 # Risk level thresholds
-_RISK_LEVELS = [
+RISK_LEVELS = [
     (67, "High"),
     (34, "Medium"),
     (0,  "Low"),
 ]
 
 
-# ─── Tiêu chí 1.1: Permissions ───────────────────────────────────────────────
-
-def _score_permissions(
+# Tiêu chí 1.1: Permissions
+# Điểm dựa trên tổng số permissions và số permissions dangerous.
+def score_permissions(
     all_permission_names: List[str],
     dangerous_permission_names: List[str],
 ) -> PermissionScore:
-    """
-    Tính điểm tiêu chí 1.1.
 
-    Dùng len(all_permission_names) (tổng số quyền app yêu cầu) và
-    số lượng quyền dangerous từ request payload.
-    """
     total_count = len(all_permission_names)
     dangerous_count = len(dangerous_permission_names)
 
     # +0.5 mỗi quyền, tối đa 5 điểm
-    count_raw = total_count * _SCORE_PER_ANY_PERMISSION
-    count_score = min(count_raw, _MAX_PERMISSION_COUNT_SCORE)
+    count_raw = total_count * SCORE_PER_ANY_PERMISSION
+    count_score = min(count_raw, MAX_PERMISSION_COUNT_SCORE)
 
     # +1 mỗi quyền dangerous, tối đa 5 điểm
-    danger_raw = dangerous_count * _SCORE_PER_DANGEROUS_PERMISSION
-    danger_score = min(danger_raw, _MAX_DANGEROUS_PERMISSION_SCORE)
+    danger_raw = dangerous_count * SCORE_PER_DANGEROUS_PERMISSION
+    danger_score = min(danger_raw, MAX_DANGEROUS_PERMISSION_SCORE)
 
     raw = count_score + danger_score
-    score = min(raw, _MAX_PERMISSION_SCORE)
+    score = min(raw, MAX_PERMISSION_SCORE)
 
     logger.debug(
         "Permission score: total=%d, dangerous=%d → raw=%.1f, score=%.1f",
@@ -129,44 +103,37 @@ def _score_permissions(
     )
 
 
-# ─── Tiêu chí 1.2: Trackers ──────────────────────────────────────────────────
-
-def _score_trackers(trackers: List[TrackerItem]) -> TrackerScore:
-    """
-    Tính điểm tiêu chí 1.2.
-
-    Bỏ qua Crash Reporting và Unknown.
-    Điểm loại tracker: +N điểm cho mỗi loại DUY NHẤT phát hiện
-    (không cộng nhiều lần cùng loại).
-    Điểm số lượng: +1 mỗi tracker instance rủi ro.
-    """
+# Tiêu chí 1.2: Trackers
+# Điểm dựa trên số lượng tracker và loại tracker
+def score_trackers(trackers: List[TrackerItem]) -> TrackerScore:
     risky_categories_seen: set = set()
     risky_tracker_count = 0
+    total_tracker_count = len(trackers)
 
     for tracker in trackers:
         category_key = tracker.category.lower().replace(" ", "_")
-        if category_key in ("crash_reporting", "unknown"):
-            continue
-        risky_tracker_count += 1
-        risky_categories_seen.add(category_key)
+        # Chỉ bỏ qua crash_reporting và unknown khi tính loại tracker
+        if category_key not in ("crash_reporting", "unknown"):
+            risky_categories_seen.add(category_key)
+            risky_tracker_count += 1
 
-    # +1/tracker instance (max 5)
-    count_raw = risky_tracker_count * _SCORE_PER_TRACKER_INSTANCE
-    count_score = min(count_raw, _MAX_TRACKER_COUNT_SCORE)
+    # +1/tracker instance (max 5) - tính TẤT CẢ tracker
+    count_raw = total_tracker_count * SCORE_PER_TRACKER_INSTANCE
+    count_score = min(count_raw, MAX_TRACKER_COUNT_SCORE)
 
-    # +N/loại duy nhất (max 15)
+    # +N/loại duy nhất (max 15) - bỏ qua crash_reporting, unknown
     type_raw = sum(
-        _TRACKER_TYPE_SCORES.get(cat, 0)
+        TRACKER_TYPE_SCORES.get(cat, 0)
         for cat in risky_categories_seen
     )
-    type_score = min(float(type_raw), _MAX_TRACKER_TYPE_SCORE)
+    type_score = min(float(type_raw), MAX_TRACKER_TYPE_SCORE)
 
     raw = count_score + type_score
-    score = min(raw, _MAX_TRACKER_SCORE)
+    score = min(raw, MAX_TRACKER_SCORE)
 
     logger.debug(
-        "Tracker score: risky_count=%d, types=%s → type_raw=%d, score=%.1f",
-        risky_tracker_count, risky_categories_seen, type_raw, score,
+        "Tracker score: total_count=%d, risky_types=%s → type_raw=%d, score=%.1f",
+        total_tracker_count, risky_categories_seen, type_raw, score,
     )
 
     return TrackerScore(
@@ -178,14 +145,13 @@ def _score_trackers(trackers: List[TrackerItem]) -> TrackerScore:
     )
 
 
-# ─── Tiêu chí 1 tổng hợp ─────────────────────────────────────────────────────
-
-def _score_criterion_1(
+# Tiêu chí 1 tổng hợp
+def score_criterion_1(
     perm_score: PermissionScore,
     tracker_score: TrackerScore,
 ) -> PermissionTrackerScore:
     raw = perm_score.score + tracker_score.score
-    score = min(raw, _MAX_CRITERION_1_SCORE)
+    score = min(raw, MAX_CRITERION_1_SCORE)
     return PermissionTrackerScore(
         permission=perm_score,
         tracker=tracker_score,
@@ -193,19 +159,9 @@ def _score_criterion_1(
     )
 
 
-# ─── Tiêu chí 2: Data Sensitivity ────────────────────────────────────────────
-
-def _score_data_sensitivity(data_mapper_output: DataMapperOutput) -> DataSensitivityScore:
-    """
-    Tính điểm tiêu chí 2.
-
-    Dùng aggregated_data_types từ DataMapperOutput.
-    Mỗi DataType unique được tính điểm 1 lần theo sensitivity level:
-      High=8, Medium=4, Low=1.
-
-    Lưu ý: DataMapper chỉ map Dangerous Permissions → nên aggregated_data_types
-    đã phản ánh đúng "Dangerous Permission → DataType" như framework yêu cầu.
-    """
+# Tiêu chí 2: Data Sensitivity
+# Điểm dựa trên số lượng DataType unique và mức độ nhạy cảm của chúng.
+def score_data_sensitivity(data_mapper_output: DataMapperOutput) -> DataSensitivityScore:
     high_count = 0
     medium_count = 0
     low_count = 0
@@ -220,11 +176,11 @@ def _score_data_sensitivity(data_mapper_output: DataMapperOutput) -> DataSensiti
             low_count += 1
 
     raw = (
-        high_count   * _SENSITIVITY_SCORE_MAP["high"]
-        + medium_count * _SENSITIVITY_SCORE_MAP["medium"]
-        + low_count    * _SENSITIVITY_SCORE_MAP["low"]
+        high_count   * SENSITIVITY_SCORE_MAP["high"]
+        + medium_count * SENSITIVITY_SCORE_MAP["medium"]
+        + low_count    * SENSITIVITY_SCORE_MAP["low"]
     )
-    score = min(float(raw), _MAX_CRITERION_2_SCORE)
+    score = min(float(raw), MAX_CRITERION_2_SCORE)
 
     logger.debug(
         "Data sensitivity score: high=%d, medium=%d, low=%d → raw=%d, score=%.1f",
@@ -242,18 +198,10 @@ def _score_data_sensitivity(data_mapper_output: DataMapperOutput) -> DataSensiti
     )
 
 
-# ─── Tiêu chí 3: Consistency ─────────────────────────────────────────────────
+# Tiêu chí 3: Consistency
+# Điểm dựa trên số lượng findings theo severity, ưu tiên permission-level findings hơn label-level fallback.
+def score_consistency(consistency_result: ConsistencyResult) -> ConsistencyScore:
 
-def _score_consistency(consistency_result: ConsistencyResult) -> ConsistencyScore:
-    """
-    Tính điểm tiêu chí 3.
-
-    Duyệt toàn bộ findings trong ConsistencyResult:
-      - Nếu label có permission-level findings → dùng severity của từng PermissionFinding.
-      - Nếu label chỉ có label-level fallback → dùng severity của LabelFinding.
-
-    Cộng điểm theo severity: HIGH=15, MEDIUM=10, LOW=5, NONE=0.
-    """
     high_count = 0
     medium_count = 0
     low_count = 0
@@ -285,11 +233,11 @@ def _score_consistency(consistency_result: ConsistencyResult) -> ConsistencyScor
                 none_count += 1
 
     raw = (
-        high_count   * _SEVERITY_SCORE_MAP["HIGH"]
-        + medium_count * _SEVERITY_SCORE_MAP["MEDIUM"]
-        + low_count    * _SEVERITY_SCORE_MAP["LOW"]
+        high_count   * SEVERITY_SCORE_MAP["HIGH"]
+        + medium_count * SEVERITY_SCORE_MAP["MEDIUM"]
+        + low_count    * SEVERITY_SCORE_MAP["LOW"]
     )
-    score = min(float(raw), _MAX_CRITERION_3_SCORE)
+    score = min(float(raw), MAX_CRITERION_3_SCORE)
 
     logger.debug(
         "Consistency score: HIGH=%d, MEDIUM=%d, LOW=%d, NONE=%d → raw=%d, score=%.1f",
@@ -308,18 +256,16 @@ def _score_consistency(consistency_result: ConsistencyResult) -> ConsistencyScor
     )
 
 
-# ─── Risk level classifier ────────────────────────────────────────────────────
-
-def _classify_risk(total_score: float) -> str:
-    """Phân loại mức độ rủi ro dựa trên tổng điểm."""
-    for threshold, level in _RISK_LEVELS:
+# Risk level classifier
+# Dựa trên tổng điểm, phân loại thành High, Medium, Low.
+def classify_risk(total_score: float) -> str:
+    for threshold, level in RISK_LEVELS:
         if total_score >= threshold:
             return level
     return "Low"
 
 
-# ─── Public API ───────────────────────────────────────────────────────────────
-
+# Public API cho Scorer
 def calculate_risk_score(
     data_mapper_output: DataMapperOutput,
     all_permission_names: List[str],
@@ -327,39 +273,22 @@ def calculate_risk_score(
     trackers: List[TrackerItem],
     consistency_result: ConsistencyResult,
 ) -> RiskScoreResult:
-    """
-    Tính điểm rủi ro toàn diện cho một ứng dụng.
 
-    Args:
-        data_mapper_output:         Kết quả từ DataMapper (permission → data type mapping).
-                                    Dùng cho Tiêu chí 2.
-        all_permission_names:       Danh sách tất cả các quyền từ payload.
-                                    Dùng để đếm tổng số permissions cho Tiêu chí 1.1.
-        dangerous_permission_names: Danh sách tên các quyền is_dangerous=True từ payload.
-                                    Dùng để đếm số dangerous permissions cho Tiêu chí 1.1.
-        trackers:                   Danh sách TrackerItem từ payload.
-                                    Dùng cho Tiêu chí 1.2.
-        consistency_result:         Kết quả từ ConsistencyAnalyzer.
-                                    Dùng cho Tiêu chí 3.
-
-    Returns:
-        RiskScoreResult với điểm từng tiêu chí, tổng điểm, và mức độ rủi ro.
-    """
     # Tiêu chí 1: Permission & Tracker
-    perm_score    = _score_permissions(all_permission_names, dangerous_permission_names)
-    tracker_score = _score_trackers(trackers)
-    criterion_1   = _score_criterion_1(perm_score, tracker_score)
+    perm_score    = score_permissions(all_permission_names, dangerous_permission_names)
+    tracker_score = score_trackers(trackers)
+    criterion_1   = score_criterion_1(perm_score, tracker_score)
 
     # Tiêu chí 2: Data Sensitivity
-    criterion_2 = _score_data_sensitivity(data_mapper_output)
+    criterion_2 = score_data_sensitivity(data_mapper_output)
 
     # Tiêu chí 3: Consistency
-    criterion_3 = _score_consistency(consistency_result)
+    criterion_3 = score_consistency(consistency_result)
 
     # Tổng điểm
     total_score = criterion_1.score + criterion_2.score + criterion_3.score
     total_score = round(min(total_score, 100.0), 2)
-    risk_level  = _classify_risk(total_score)
+    risk_level  = classify_risk(total_score)
 
     logger.info(
         "Risk score calculated: C1=%.1f, C2=%.1f, C3=%.1f → total=%.2f (%s)",

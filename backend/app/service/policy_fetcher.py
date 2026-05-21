@@ -1,35 +1,3 @@
-# import asyncio
-# import logging
-#
-# from google_play_scraper import app as gplay_app
-# from google_play_scraper.exceptions import NotFoundError
-#
-# logger = logging.getLogger(__name__)
-#
-#
-# async def get_policy_url(package_name: str) -> str | None:
-#     try:
-#         loop = asyncio.get_running_loop()
-#
-#         data = await loop.run_in_executor(None, gplay_app, package_name, "en", "us",)
-#
-#         policy_url = data.get("privacyPolicy")
-#
-#         if policy_url:
-#             logger.info("[%s] Policy URL found", package_name)
-#         else:
-#             logger.warning("[%s] No policy URL", package_name)
-#
-#         return policy_url
-#
-#     except NotFoundError:
-#         logger.warning("[%s] App not found on Play Store", package_name)
-#         return None
-#
-#     except Exception as e:
-#         logger.error("[%s] Error: %s", package_name, str(e))
-#         return None
-
 import asyncio
 import logging
 import random
@@ -47,10 +15,7 @@ USER_AGENTS = [
     "Mozilla/5.0 (X11; Linux x86_64)",
 ]
 
-
-# -------------------------
 # 1. Get policy URL
-# -------------------------
 async def get_policy_url(package_name: str) -> str | None:
     try:
         loop = asyncio.get_running_loop()
@@ -63,9 +28,7 @@ async def get_policy_url(package_name: str) -> str | None:
     return None
 
 
-# -------------------------
 # 2. Fetch HTML
-# -------------------------
 async def fetch_html(url: str, retries: int = 3) -> str | None:
     async with httpx.AsyncClient(follow_redirects=True, timeout=10) as client:
         for i in range(retries):
@@ -80,9 +43,7 @@ async def fetch_html(url: str, retries: int = 3) -> str | None:
     return None
 
 
-# -------------------------
 # 3. Extract text
-# -------------------------
 def extract_text(html: str) -> str:
     soup = BeautifulSoup(html, "lxml")
 
@@ -100,16 +61,8 @@ def extract_text(html: str) -> str:
     unique_texts = list(dict.fromkeys(texts))
     content = "\n".join(unique_texts)[:150000]
     return content
-    # if len(content) < 200:
-    #     logger.warning("Content too short from %s", policy_url)
-    #     return None
-    #
-    # logger.info("Policy content fetched from %s (%d chars)", policy_url, len(content))
-    # return content
 
-# -------------------------
 # 4. Main pipeline
-# -------------------------
 async def get_policy(package_name: str):
     url = await get_policy_url(package_name)
     if not url:
@@ -124,37 +77,3 @@ async def get_policy(package_name: str):
         "url": url,
         "content": extract_text(html),
     }
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-
-    package = "com.zing.zalo"  # test
-
-    result = asyncio.run(get_policy(package))
-
-    if not result:
-        print("❌ Failed")
-    else:
-        print("\n✅ SUCCESS")
-        print("URL:", result["url"])
-        print("Content preview:\n", result["content"][:500])
-
-# if __name__ == "__main__":
-#     import asyncio
-#
-#     async def main():
-#         test_packages = [
-#             "com.facebook.katana",
-#             "com.google.android.youtube",
-#             "com.fake.app.123"
-#         ]
-#
-#         for pkg in test_packages:
-#             print(f"\n[TEST] {pkg}")
-#             url = await get_policy_url(pkg)
-#
-#             if url:
-#                 print(f"  ✅ Policy URL: {url}")
-#             else:
-#                 print("  ❌ No policy URL found")
-#
-#     asyncio.run(main())

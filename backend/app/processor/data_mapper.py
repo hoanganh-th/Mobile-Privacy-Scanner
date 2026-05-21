@@ -16,48 +16,48 @@ from app.schemas.response import (
 
 logger = logging.getLogger(__name__)
 
-_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
 # Load & cache JSON data
-def _load_json(path: Path) -> dict:
+def load_json(path: Path) -> dict:
     if not path.exists():
         raise FileNotFoundError(f"Data file not found: {path}")
     with path.open(encoding="utf-8") as f:
         return json.load(f)
 
 # Module-level cache — load một lần duy nhất khi import
-_PERMISSION_MAP: Optional[dict] = None
-_SENSITIVITY_MAP: Optional[dict] = None  # key → (level, score)
+PERMISSION_MAP: Optional[dict] = None
+SENSITIVITY_MAP: Optional[dict] = None  # key → (level, score)
 
-def _get_permission_map() -> dict:
-    global _PERMISSION_MAP
-    if _PERMISSION_MAP is None:
-        _PERMISSION_MAP = _load_json(_DATA_DIR / "permission_data_map.json")
-    return _PERMISSION_MAP
+def get_permission_map() -> dict:
+    global PERMISSION_MAP
+    if PERMISSION_MAP is None:
+        PERMISSION_MAP = load_json(DATA_DIR / "permission_data_map.json")
+    return PERMISSION_MAP
 
-def _get_sensitivity_map() -> dict:
+def get_sensitivity_map() -> dict:
 
     # Build reverse index từ sensitivity_weights.json: data_type_key → (level_name, score)
-    global _SENSITIVITY_MAP
-    if _SENSITIVITY_MAP is None:
-        raw = _load_json(_DATA_DIR / "sensitivity_weights.json")
+    global SENSITIVITY_MAP
+    if SENSITIVITY_MAP is None:
+        raw = load_json(DATA_DIR / "sensitivity_weights.json")
         mapping = {}
         for level_name, meta in raw["sensitivity_levels"].items():
             score: int = meta["score"]
             for dt_key in meta["data_types"]:
                 mapping[dt_key] = (level_name, score)
-        _SENSITIVITY_MAP = mapping
-    return _SENSITIVITY_MAP
+        SENSITIVITY_MAP = mapping
+    return SENSITIVITY_MAP
 
 
 # Internal helpers
-def _resolve_sensitivity(data_type_key: str) -> tuple:
+def resolve_sensitivity(data_type_key: str) -> tuple:
     # Trả về (level, score) cho một data_type key. Mặc định low/1 nếu không tìm thấy.
-    return _get_sensitivity_map().get(data_type_key, ("low", 1))
+    return get_sensitivity_map().get(data_type_key, ("low", 1))
 
 
-def _short_name(permission: str) -> str:
+def short_name(permission: str) -> str:
     # 'android.permission.CAMERA' → 'CAMERA'
     return permission.rsplit(".", 1)[-1]
 
@@ -68,7 +68,7 @@ def map_permissions(permissions: list, total_permissions_count: Optional[int] = 
     # Permission không có trong permission_data_map.json sẽ bị bỏ qua và log ở DEBUG.
     # aggregated_data_types được sắp xếp theo score giảm dần, sau đó label tăng dần.
 
-    perm_map = _get_permission_map()
+    perm_map = get_permission_map()
 
     mapped: list = []
     # aggregated index: data_type_key → dict (tránh duplicate)
@@ -91,7 +91,7 @@ def map_permissions(permissions: list, total_permissions_count: Optional[int] = 
         for dt in entry["data_types"]:
             key: str = dt["key"]
             label: str = dt["label"]
-            level, score = _resolve_sensitivity(key)
+            level, score =resolve_sensitivity(key)
 
             data_types.append(DataTypeDetail(
                 key=key,
@@ -118,7 +118,7 @@ def map_permissions(permissions: list, total_permissions_count: Optional[int] = 
 
         mapped.append(MappedPermission(
             permission=perm,
-            short_name=_short_name(perm),
+            short_name=short_name(perm),
             description=entry.get("description", ""),
             data_types=data_types,
             dominant_sensitivity=dominant_level,
