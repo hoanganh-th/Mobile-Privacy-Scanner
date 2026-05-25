@@ -37,7 +37,7 @@
     <!-- ── Criterion 2: Data Sensitivity ──────────────────────────────────── -->
     <string name="criterion2_title">Độ Nhạy Cảm Dữ Liệu</string>
     <string name="sensitivity_stats_title">Thống Kê Độ Nhạy Cảm</string>
-    <string name="data_types_title">Loại Dữ Liệu Thu Thập</string>
+    <string name="data_types_title">Loại Dữ Liệu Truy Cập</string>
     <string name="mapped_permissions_title">Chi Tiết Quyền → Dữ Liệu</string>
     <string name="sensitivity_high_label">Cao</string>
     <string name="sensitivity_medium_label">Trung Bình</string>

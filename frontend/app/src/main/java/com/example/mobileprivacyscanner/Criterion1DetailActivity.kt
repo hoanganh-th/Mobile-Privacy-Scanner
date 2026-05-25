@@ -42,10 +42,10 @@ class Criterion1DetailActivity : AppCompatActivity() {
             finish(); return
         }
 
-        bindData(report.display.criterion1)
+        bindData(report.display.criterion1, report.display.criterion2)
     }
 
-    private fun bindData(c1: Criterion1Display) {
+    private fun bindData(c1: Criterion1Display, c2: Criterion2Display) {
         // Score header
         binding.criterion1Score.text = getString(R.string.score_of, c1.score, 30)
         binding.criterion1Explanation.text = c1.explanation
@@ -58,8 +58,17 @@ class Criterion1DetailActivity : AppCompatActivity() {
         binding.totalTrackersCount.text = c1.trackers.size.toString()
         updateStatCardColor(binding.totalTrackersStatCard, c1.trackers.size)
 
+        // Create map of permission name -> description from criterion_2 mapped_permissions
+        val descriptionMap = c2.mappedPermissions.associate { it.permission to it.description }
+
         // Permissions list (sorted with dangerous first)
-        val sortedPermissions = c1.permissionList.sortedByDescending { it.isDangerous }
+        // Merge descriptions from criterion_2 mapped_permissions
+        val permissionsWithDescriptions = c1.permissionList.map { permission ->
+            val description = descriptionMap[permission.name]
+            permission.copy(description = description)
+        }
+        
+        val sortedPermissions = permissionsWithDescriptions.sortedByDescending { it.isDangerous }
         val permAdapter = PermissionAnalysisAdapter()
         binding.permissionsRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.permissionsRecyclerView.adapter = permAdapter
