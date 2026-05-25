@@ -31,6 +31,7 @@ DEFAULT_KEYWORD_MAP_PATH = PROJECT_ROOT / "data" / "nlp_keyword_map.json"
 
 # Hàm load keyword map JSON và trích xuất mapping: label → list of permissions.
 # Dùng để xác định permissions thuộc mỗi label, phục vụ cho việc đánh giá consistency.
+# Permissions đã được lưu dạng đầy đủ (android.permission.*) trong JSON.
 def load_label_permission_map(path: Path) -> Dict[str, List[str]]:
     if not path.exists():
         raise FileNotFoundError(f"Keyword map not found: {path}")
@@ -44,6 +45,7 @@ def load_label_permission_map(path: Path) -> Dict[str, List[str]]:
             continue
         perms = []
         for entry in value.get("analysis_permissions", []):
+            # ✅ Permissions lưu dạng đầy đủ: "android.permission.CAMERA"
             perms.append(entry["permission"])
         label_perm_map[key] = perms
 
@@ -190,8 +192,16 @@ def check_consistency(
     kw_path = Path(keyword_map_path) if keyword_map_path else DEFAULT_KEYWORD_MAP_PATH
     label_perm_map = load_label_permission_map(kw_path)
 
-    # Normalize app permissions thành set (lookup nhanh)
-    app_perm_set: Set[str] = set(app_permissions)
+    # ✅ Normalize app permissions thành set (lookup nhanh)
+    # Permissions từ app có thể là full format (android.permission.CAMERA) hoặc short format (CAMERA)
+    # nhưng keyword_map giờ lưu full format, nên normalize app permissions để match
+    app_perm_set: Set[str] = set()
+    for perm in app_permissions:
+        perm = perm.strip()
+        # Nếu permission không có dấu chấm → thêm prefix "android.permission."
+        if "." not in perm:
+            perm = f"android.permission.{perm}"
+        app_perm_set.add(perm)
 
     # Xử lý từng label
     labels_output: Dict[str, LabelFinding] = {}
@@ -261,7 +271,12 @@ def handle_permission_level(
 
     # Đánh giá consistency cho mỗi detected permission
     for perm_result in detected_perms:
-        app_has = perm_result.name in app_perm_set
+        # ✅ Normalize detected permission name để match với app_perm_set
+        perm_normalized = perm_result.name
+        if "." not in perm_normalized:
+            perm_normalized = f"android.permission.{perm_normalized}"
+
+        app_has = perm_normalized in app_perm_set
 
         consistency, severity = evaluate_permission_consistency(
             perm_result.status, app_has,

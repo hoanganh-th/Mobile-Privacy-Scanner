@@ -1,18 +1,4 @@
-"""
-processor/explainer.py
-
-Module tổng hợp dữ liệu UI-ready từ kết quả pipeline.
-
-Trách nhiệm:
-  - Sinh text giải thích (risk_description, overall_explanation, per-finding explanation...)
-  - Enrich dữ liệu thô (tracker risk_score, finding severity_score, label_name...)
-  - Sắp xếp labels theo severity
-  - Trả về ScanReportDisplay — object duy nhất frontend cần để render
-
-Input: kết quả từ các module upstream + raw payload data
-Output: ScanReportDisplay
-"""
-
+# Module này chịu trách nhiệm chuyển đổi kết quả thô từ pipeline thành dữ liệu đã được enrich và giải thích sẵn sàng cho UI hiển thị.
 import logging
 from typing import Dict, List, Optional, Set
 
@@ -36,17 +22,16 @@ from app.schemas.response import (
 
 logger = logging.getLogger(__name__)
 
-# ─── Constants ────────────────────────────────────────────────────────────────
-
+#Constants
 LABEL_NAMES: Dict[str, str] = {
-    "LOCATION":   "Vị trí",
+    "LOCATION":   "Location",
     "CAMERA":     "Camera",
     "MICROPHONE": "Microphone",
-    "STORAGE":    "Bộ nhớ",
-    "CONTACTS":   "Danh bạ",
-    "PHONE":      "Thông tin điện thoại",
-    "CALL_LOG":   "Nhật ký cuộc gọi",
-    "CALENDAR":   "Lịch",
+    "STORAGE":    "Storage",
+    "CONTACTS":   "Contacts",
+    "PHONE":      "Phone",
+    "CALL_LOG":   "Call Log",
+    "CALENDAR":   "Calendar",
 }
 
 TRACKER_TYPE_SCORES: Dict[str, int] = {
@@ -72,23 +57,20 @@ SEV_ORDER: Dict[Optional[str], int] = {
 
 CRITERION_DEFINITIONS: Dict[str, str] = {
     "criterion_1": (
-        "Đánh giá bề mặt rủi ro dựa trên số lượng quyền truy cập "
-        "và các SDK theo dõi (tracker) được nhúng trong ứng dụng."
+        "Đánh giá số lượng quyền truy cập và các thư viện theo dõi được nhúng trong ứng dụng."
     ),
     "criterion_2": (
-        "Đánh giá mức độ nhạy cảm của dữ liệu mà ứng dụng có thể truy cập "
-        "thông qua các quyền nguy hiểm đã yêu cầu."
+        "Đánh giá mức độ nhạy cảm của các loại dữ liệu mà ứng dụng có thể truy cập."
     ),
     "criterion_3": (
-        "Kiểm tra sự nhất quán giữa những gì chính sách bảo mật tuyên bố "
-        "và quyền thực tế ứng dụng yêu cầu."
+        "Đánh giá sự nhất quán giữa quyền ứng dụng yêu cầu và những gì privacy policy công bố."
     ),
 }
 
 RISK_DESCRIPTIONS: Dict[str, str] = {
-    "Low":    "Ứng dụng có mức độ rủi ro thấp. Chính sách bảo mật minh bạch, ít quyền nhạy cảm.",
-    "Medium": "Ứng dụng có một số điểm cần lưu ý về quyền riêng tư. Nên xem xét chi tiết từng tiêu chí.",
-    "High":   "Ứng dụng có rủi ro cao về quyền riêng tư. Có thể tồn tại sự không minh bạch hoặc thu thập dữ liệu quá mức.",
+    "Low":    "Ứng dụng này có mức rủi ro thấp, uyền truy cập và dữ liệu thu thập ở mức hợp lý.",
+    "Medium": "Ứng dụng có một số điểm cần lưu ý về quyền riêng tư, nên xem xét thêm các tiêu chí chi tiết.",
+    "High":   "Ứng dụng có mức rủi ro cao về quyền riêng tư, có thể thiếu minh bạch hoặc thu thập dữ liệu quá mức.",
 }
 
 FINDING_EXPLANATIONS: Dict[tuple, str] = {
@@ -112,25 +94,23 @@ LABEL_FALLBACK_EXPLANATIONS: Dict[tuple, str] = {
 }
 
 
-# ─── Helpers ──────────────────────────────────────────────────────────────────
-
-def _short_name(permission: str) -> str:
+# Helpers
+def short_name(permission: str) -> str:
     return permission.rsplit(".", 1)[-1]
 
 
-def _get_label_name(label_key: str) -> str:
+def get_label_name(label_key: str) -> str:
     return LABEL_NAMES.get(label_key, label_key.replace("_", " ").title())
 
 
-def _max_severity_from_findings(findings: List[PermissionFinding]) -> Optional[str]:
+def max_severity_from_findings(findings: List[PermissionFinding]) -> Optional[str]:
     if not findings:
         return None
     return max(findings, key=lambda f: SEV_ORDER.get(f.severity, 0)).severity
 
 
-# ─── Text generators ──────────────────────────────────────────────────────────
-
-def _build_overall_explanation(
+# Text generators
+def build_overall_explanation(
     total: int, dangerous: int,
     trackers: List[TrackerItem],
     data_mapper: DataMapperOutput,
@@ -168,13 +148,13 @@ def _build_overall_explanation(
     return " ".join(parts)
 
 
-def _build_c1_summary(total: int, dangerous: int, risky_count: int, trackers: List[TrackerItem]) -> str:
+def build_c1_summary(total: int, dangerous: int, risky_count: int, trackers: List[TrackerItem]) -> str:
     categories = list({t.category for t in trackers if t.category.lower().replace(" ", "_") not in ("crash_reporting", "unknown")})
     cats = ", ".join(categories[:3]) if categories else "không có"
     return f"Phát hiện {total} quyền ({dangerous} nguy hiểm) và {risky_count} tracker rủi ro ({cats})."
 
 
-def _build_c2_summary(high: int, medium: int, low: int) -> str:
+def build_c2_summary(high: int, medium: int, low: int) -> str:
     parts = []
     if high:
         parts.append(f"{high} loại dữ liệu nhạy cảm cao")
@@ -185,7 +165,7 @@ def _build_c2_summary(high: int, medium: int, low: int) -> str:
     return (", ".join(parts) + ".") if parts else "Không có dữ liệu nhạy cảm."
 
 
-def _build_c3_summary(policy_available: bool, high: int, medium: int, low: int) -> str:
+def build_c3_summary(policy_available: bool, high: int, medium: int, low: int) -> str:
     if not policy_available:
         return "Không có chính sách bảo mật — không thể đánh giá tính nhất quán."
     parts = []
@@ -198,7 +178,7 @@ def _build_c3_summary(policy_available: bool, high: int, medium: int, low: int) 
     return (", ".join(parts) + ".") if parts else "Chính sách bảo mật nhất quán."
 
 
-def _build_c1_explanation(total: int, dangerous: int, risky_count: int, categories: Set[str]) -> str:
+def build_c1_explanation(total: int, dangerous: int, risky_count: int, categories: Set[str]) -> str:
     lines = [
         f"Ứng dụng yêu cầu {total} quyền, trong đó {dangerous} là quyền nguy hiểm "
         "(Dangerous Permission) — loại quyền có thể ảnh hưởng trực tiếp đến quyền riêng tư."
@@ -214,18 +194,18 @@ def _build_c1_explanation(total: int, dangerous: int, risky_count: int, categori
     return " ".join(lines)
 
 
-def _build_c2_explanation(total_types: int, dangerous: int, high_types: List[str], medium_types: List[str]) -> str:
+def build_c2_explanation(total_types: int, dangerous: int, high_types: List[str], medium_types: List[str]) -> str:
     lines = [f"Ứng dụng truy cập {total_types} loại dữ liệu thông qua {dangerous} quyền nguy hiểm."]
     if high_types:
-        lines.append(f"Dữ liệu nhạy cảm cao (8đ/loại): {', '.join(high_types)}.")
+        lines.append(f"Dữ liệu nhạy cảm cao: {', '.join(high_types)}.")
     if medium_types:
-        lines.append(f"Dữ liệu nhạy cảm trung bình (4đ/loại): {', '.join(medium_types)}.")
+        lines.append(f"Dữ liệu nhạy cảm trung bình: {', '.join(medium_types)}.")
     if not high_types and not medium_types:
         lines.append("Các dữ liệu truy cập đều ở mức nhạy cảm thấp.")
     return " ".join(lines)
 
 
-def _build_c3_explanation(policy_available: bool, total_labels: int, high: int, medium: int, low: int) -> str:
+def build_c3_explanation(policy_available: bool, total_labels: int, high: int, medium: int, low: int) -> str:
     if not policy_available:
         return "Không tìm thấy chính sách bảo mật. Không thể đánh giá tính nhất quán giữa policy và quyền thực tế."
     lines = [f"Đã phân tích {total_labels} nhóm dữ liệu từ chính sách bảo mật."]
@@ -240,9 +220,9 @@ def _build_c3_explanation(policy_available: bool, total_labels: int, high: int, 
     return " ".join(lines)
 
 
-# ─── Enrichers ────────────────────────────────────────────────────────────────
+#  Enrichers
 
-def _enrich_tracker(tracker: TrackerItem) -> TrackerDisplay:
+def enrich_tracker(tracker: TrackerItem) -> TrackerDisplay:
     cat_key = tracker.category.lower().replace(" ", "_")
     return TrackerDisplay(
         name=tracker.name,
@@ -254,10 +234,10 @@ def _enrich_tracker(tracker: TrackerItem) -> TrackerDisplay:
     )
 
 
-def _enrich_permission_finding(pf: PermissionFinding) -> PermissionFindingDisplay:
+def enrich_permission_finding(pf: PermissionFinding) -> PermissionFindingDisplay:
     return PermissionFindingDisplay(
         permission=pf.permission,
-        short_name=_short_name(pf.permission),
+        short_name=short_name(pf.permission),
         policy_status=pf.policy_status,
         app_has_permission=pf.app_has_permission,
         consistency=pf.consistency,
@@ -273,17 +253,17 @@ def _enrich_permission_finding(pf: PermissionFinding) -> PermissionFindingDispla
     )
 
 
-def _enrich_label_finding(
+def enrich_label_finding(
     label_key: str,
     lf: LabelFinding,
     app_perm_set: Set[str],
     label_perm_map: Dict[str, List[str]],
 ) -> LabelFindingDisplay:
-    label_name = _get_label_name(label_key)
+    label_name = get_label_name(label_key)
 
     if lf.permissions:
-        enriched_perms = [_enrich_permission_finding(pf) for pf in lf.permissions]
-        max_sev = _max_severity_from_findings(lf.permissions)
+        enriched_perms = [enrich_permission_finding(pf) for pf in lf.permissions]
+        max_sev = max_severity_from_findings(lf.permissions)
         return LabelFindingDisplay(
             label_key=label_key,
             label_name=label_name,
@@ -321,9 +301,9 @@ def _enrich_label_finding(
         )
 
 
-# ─── Criterion detail builders ────────────────────────────────────────────────
+# Criterion detail builders
 
-def _build_criterion1_detail(
+def build_criterion1_detail(
     score: RiskScoreResult,
     all_permissions: List[PermissionItem],
     trackers: List[TrackerItem],
@@ -346,15 +326,15 @@ def _build_criterion1_detail(
         total_permissions=total,
         dangerous_permissions=dangerous,
         permission_list=[
-            PermissionItemDisplay(name=p.name, short_name=_short_name(p.name), is_dangerous=p.is_dangerous)
+            PermissionItemDisplay(name=p.name, short_name=short_name(p.name), is_dangerous=p.is_dangerous)
             for p in all_permissions
         ],
-        trackers=[_enrich_tracker(t) for t in trackers],
-        explanation=_build_c1_explanation(total, dangerous, risky_count, risky_categories),
+        trackers=[enrich_tracker(t) for t in trackers],
+        explanation=build_c1_explanation(total, dangerous, risky_count, risky_categories),
     )
 
 
-def _build_criterion2_detail(score: RiskScoreResult, data_mapper: DataMapperOutput) -> Criterion2Detail:
+def build_criterion2_detail(score: RiskScoreResult, data_mapper: DataMapperOutput) -> Criterion2Detail:
     bd = score.criterion_2.breakdown
     high_labels = [dt.label for dt in data_mapper.aggregated_data_types if dt.sensitivity == "high"]
     medium_labels = [dt.label for dt in data_mapper.aggregated_data_types if dt.sensitivity == "medium"]
@@ -366,7 +346,7 @@ def _build_criterion2_detail(score: RiskScoreResult, data_mapper: DataMapperOutp
         low_count=bd.low_count,
         aggregated_data_types=data_mapper.aggregated_data_types,
         mapped_permissions=data_mapper.mapped,
-        explanation=_build_c2_explanation(
+        explanation=build_c2_explanation(
             total_types=len(data_mapper.aggregated_data_types),
             dangerous=data_mapper.total_permissions_mapped,
             high_types=high_labels,
@@ -375,7 +355,7 @@ def _build_criterion2_detail(score: RiskScoreResult, data_mapper: DataMapperOutp
     )
 
 
-def _build_criterion3_detail(
+def build_criterion3_detail(
     score: RiskScoreResult,
     consistency: ConsistencyResult,
     app_perm_set: Set[str],
@@ -388,7 +368,7 @@ def _build_criterion3_detail(
     summary = consistency.summary
 
     enriched_labels = [
-        _enrich_label_finding(key, lf, app_perm_set, label_perm_map)
+        enrich_label_finding(key, lf, app_perm_set, label_perm_map)
         for key, lf in consistency.labels.items()
     ]
     enriched_labels.sort(key=lambda l: SEV_ORDER.get(l.max_severity, 0), reverse=True)
@@ -407,7 +387,7 @@ def _build_criterion3_detail(
         mismatched=summary.mismatched_permissions,
         info=summary.info_permissions,
         labels=enriched_labels,
-        explanation=_build_c3_explanation(
+        explanation=build_c3_explanation(
             policy_available=policy_available,
             total_labels=len(consistency.labels),
             high=findings.high,
@@ -417,7 +397,7 @@ def _build_criterion3_detail(
     )
 
 
-# ─── Public API ───────────────────────────────────────────────────────────────
+#  Public API
 
 def build_display(
     all_permissions: List[PermissionItem],
@@ -430,23 +410,7 @@ def build_display(
     policy_url: Optional[str],
     policy_error: Optional[str],
 ) -> ScanReportDisplay:
-    """
-    Tổng hợp toàn bộ dữ liệu UI-ready từ kết quả pipeline.
 
-    Args:
-        all_permissions:  Danh sách PermissionItem từ payload.
-        trackers:         Danh sách TrackerItem từ payload.
-        data_mapper:      Output từ DataMapper.
-        consistency:      Output từ ConsistencyAnalyzer.
-        score:            Output từ Scorer.
-        label_perm_map:   Dict label_key → [permission_strings] từ keyword map.
-        policy_available: Có policy không.
-        policy_url:       URL policy (nếu có).
-        policy_error:     Lỗi policy (nếu có).
-
-    Returns:
-        ScanReportDisplay với toàn bộ thông tin UI-ready.
-    """
     app_perm_set: Set[str] = {p.name for p in all_permissions}
     total = len(all_permissions)
     dangerous = sum(1 for p in all_permissions if p.is_dangerous)
@@ -458,33 +422,33 @@ def build_display(
         id="criterion_1", name="Permissions & Trackers",
         score=score.criterion_1.score, max_score=30,
         definition=CRITERION_DEFINITIONS["criterion_1"],
-        summary_text=_build_c1_summary(total, dangerous, risky_trackers, trackers),
+        summary_text=build_c1_summary(total, dangerous, risky_trackers, trackers),
         has_issue=score.criterion_1.score > 0,
     )
     c2_card = CriterionCard(
         id="criterion_2", name="Data Sensitivity",
         score=score.criterion_2.score, max_score=30,
         definition=CRITERION_DEFINITIONS["criterion_2"],
-        summary_text=_build_c2_summary(bd.high_count, bd.medium_count, bd.low_count),
+        summary_text=build_c2_summary(bd.high_count, bd.medium_count, bd.low_count),
         has_issue=score.criterion_2.score > 0,
     )
     c3_card = CriterionCard(
         id="criterion_3", name="Policy Consistency",
         score=score.criterion_3.score, max_score=40,
         definition=CRITERION_DEFINITIONS["criterion_3"],
-        summary_text=_build_c3_summary(policy_available, f.high, f.medium, f.low),
+        summary_text=build_c3_summary(policy_available, f.high, f.medium, f.low),
         has_issue=score.criterion_3.score > 0,
     )
 
     return ScanReportDisplay(
         risk_description=RISK_DESCRIPTIONS.get(score.risk_level, ""),
-        overall_explanation=_build_overall_explanation(
+        overall_explanation=build_overall_explanation(
             total, dangerous, trackers, data_mapper, score, policy_available,
         ),
         criteria=[c1_card, c2_card, c3_card],
-        criterion_1=_build_criterion1_detail(score, all_permissions, trackers),
-        criterion_2=_build_criterion2_detail(score, data_mapper),
-        criterion_3=_build_criterion3_detail(
+        criterion_1=build_criterion1_detail(score, all_permissions, trackers),
+        criterion_2=build_criterion2_detail(score, data_mapper),
+        criterion_3=build_criterion3_detail(
             score, consistency, app_perm_set, label_perm_map,
             policy_available, policy_url, policy_error,
         ),

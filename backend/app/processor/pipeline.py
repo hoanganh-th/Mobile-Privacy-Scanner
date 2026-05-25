@@ -1,22 +1,4 @@
-"""
-processor/pipeline.py
-
-Orchestrator: Điều phối toàn bộ pipeline phân tích và tổng hợp kết quả
-để trả về frontend.
-
-Trách nhiệm:
-  1. Nhận ScanPayloadRequest raw từ API layer.
-  2. Gọi từng processor theo thứ tự phụ thuộc.
-  3. Truyền kết quả trung gian sang Scorer để tính điểm.
-  4. Gọi Explainer để sinh dữ liệu UI-ready.
-  5. Đóng gói toàn bộ thành ScanReport — response duy nhất cho frontend.
-
-Thiết kế:
-  - pipeline.py  = Orchestrator.
-  - scorer.py    = Pure calculator.
-  - explainer.py = UI data builder.
-  - Tách rõ: API layer chỉ gọi run_pipeline().
-"""
+# Điều phối toàn bộ pipeline phân tích và tổng hợp kết quả để trả về frontend.
 
 import logging
 from pathlib import Path
@@ -45,19 +27,14 @@ from app.processor.data_category_detector import DataCategoryDetector
 
 logger = logging.getLogger(__name__)
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
-_DEFAULT_KEYWORD_MAP_PATH = _PROJECT_ROOT / "data" / "nlp_keyword_map.json"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_KEYWORD_MAP_PATH = PROJECT_ROOT / "data" / "nlp_keyword_map.json"
 
 
-# ─── Response model cho toàn bộ pipeline ─────────────────────────────────────
-
+# Response model cho toàn bộ pipeline
+# Chứa metadata, raw outputs của từng module, và display data đã được explainer tổng hợp.
 class ScanReport(BaseModel):
-    """
-    Kết quả phân tích tổng hợp trả về frontend.
 
-    Chứa raw output của từng module (data_mapper, consistency, score)
-    và display — dữ liệu UI-ready đã được explainer tổng hợp sẵn.
-    """
     # Metadata ứng dụng (echo lại từ request)
     package_name: str
     app_name: str
@@ -78,41 +55,20 @@ class ScanReport(BaseModel):
     display: ScanReportDisplay
 
 
-# ─── Helpers ──────────────────────────────────────────────────────────────────
-
+# Tạo ConsistencyResult rỗng khi không có policy.
 def _empty_consistency() -> ConsistencyResult:
-    """Tạo ConsistencyResult rỗng khi không có policy."""
     return ConsistencyResult(
         labels={},
         summary=ConsistencySummary(),
     )
 
 
-# ─── Pipeline ─────────────────────────────────────────────────────────────────
-
+# Main pipeline
 async def run_pipeline(
     payload: ScanPayloadRequest,
     detector: Optional[DataCategoryDetector] = None,
 ) -> ScanReport:
-    """
-    Chạy toàn bộ pipeline phân tích cho một lượt scan.
 
-    Thứ tự:
-      Step 1 — Data Mapper         : dangerous permission → data type + sensitivity
-      Step 2 — Policy Fetcher      : lấy nội dung privacy policy từ Google Play
-      Step 3 — Policy Processor    : tokenize + clean sentences (spaCy)
-      Step 4 — DataCategoryDetector: BERT NLP phân tích policy sentences
-      Step 5 — Consistency Analyzer: đối chiếu policy vs app permissions
-      Step 6 — Scorer              : tính điểm rủi ro (3 tiêu chí)
-
-    Args:
-        payload:  Request payload từ Android app.
-        detector: Singleton DataCategoryDetector (inject từ FastAPI dependency).
-                  Nếu None, step 4 & 5 bị skip, điểm consistency = 0.
-
-    Returns:
-        ScanReport chứa toàn bộ kết quả để trả về frontend.
-    """
     app_data     = payload.application
     package_name = app_data.package_name
     app_name     = app_data.app_name
@@ -126,15 +82,15 @@ async def run_pipeline(
     logger.info("Pipeline started: %s (%d perms, %d trackers)",
                 package_name, len(all_permission_names), len(trackers))
 
-    # ── Step 1: Data Mapper ──────────────────────────────────────────────────
-    # Chỉ map dangerous permissions → DataType (theo scoring_framework.md)
+    # Step 1: Data Mapper
+    # Chỉ map dangerous permissions → DataType
     logger.debug("Step 1: DataMapper — %d dangerous permissions", len(dangerous_permission_names))
     data_mapper_output: DataMapperOutput = map_permissions(
         permissions=dangerous_permission_names,
         total_permissions_count=len(all_permission_names)
     )
 
-    # ── Step 2: Policy Fetcher ───────────────────────────────────────────────
+    # Step 2: Policy Fetcher
     policy_available = False
     policy_url: Optional[str] = None
     policy_error: Optional[str] = None
@@ -155,7 +111,7 @@ async def run_pipeline(
         policy_error = f"Policy fetch error: {e}"
         logger.error("Step 2: Policy fetch failed: %s", e)
 
-    # ── Step 3 & 4 & 5: NLP Pipeline (chỉ chạy nếu có policy & detector) ───
+    # Step 3 & 4 & 5: NLP Pipeline (chỉ chạy nếu có policy & detector)
     consistency_result: ConsistencyResult
 
     if policy_available and raw_policy_content and detector is not None:
@@ -192,7 +148,7 @@ async def run_pipeline(
             logger.warning("Steps 4-5: Skipped — detector not available")
         consistency_result = _empty_consistency()
 
-    # ── Step 6: Scorer ───────────────────────────────────────────────────────
+    # Step 6: Scorer
     logger.debug("Step 6: Scorer — calculating risk score")
     risk_score: RiskScoreResult = calculate_risk_score(
         data_mapper_output=data_mapper_output,
@@ -202,10 +158,10 @@ async def run_pipeline(
         consistency_result=consistency_result,
     )
 
-    # ── Step 7: Explainer — build UI-ready display data ──────────────────────
+    #Step 7: Explainer — build UI-ready display data
     logger.debug("Step 7: Explainer — building display data")
     try:
-        label_perm_map = load_label_permission_map(_DEFAULT_KEYWORD_MAP_PATH)
+        label_perm_map = load_label_permission_map(DEFAULT_KEYWORD_MAP_PATH)
     except Exception as e:
         logger.warning("Explainer: could not load label_perm_map: %s", e)
         label_perm_map = {}
