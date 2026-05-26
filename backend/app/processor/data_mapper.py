@@ -51,6 +51,15 @@ def get_sensitivity_map() -> dict:
     return SENSITIVITY_MAP
 
 
+def preload_data_maps() -> None:
+    """Pre-load JSON data maps lúc startup. Fail-fast nếu file thiếu/hỏng."""
+    logger.info("Pre-loading permission_data_map.json...")
+    get_permission_map()
+    logger.info("Pre-loading sensitivity_weights.json...")
+    get_sensitivity_map()
+    logger.info("Data maps loaded successfully.")
+
+
 # Internal helpers
 def resolve_sensitivity(data_type_key: str) -> tuple:
     # Trả về (level, score) cho một data_type key. Mặc định low/1 nếu không tìm thấy.

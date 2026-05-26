@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.core.config import APP_TITLE, APP_VERSION, API_V1_PREFIX
-from app.core.dependencies import load_detector
+from app.core.dependencies import load_detector, load_nlp, load_data_maps
 from app.api.v1 import analyze
 
 logging.basicConfig(
@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     # ── Startup ──────────────────────────────────────────
     logger.info("=== App starting up ===")
+    load_data_maps()  # Pre-load JSON data maps (fail-fast nếu thiếu file)
+    load_nlp()        # Pre-load spaCy model (sentence tokenizer)
     load_detector()   # Load BERT model vào bộ nhớ (blocking, 1 lần duy nhất)
     logger.info("=== App ready ===")
 

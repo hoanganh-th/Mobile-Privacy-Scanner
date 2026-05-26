@@ -46,3 +46,26 @@ def load_detector() -> None:
     except Exception as e:
         logger.error("Failed to load DataCategoryDetector: %s", e, exc_info=True)
         _detector = None
+
+
+def load_nlp() -> None:
+    """
+    Gọi trong app lifespan startup để pre-load spaCy model.
+    """
+    try:
+        from app.processor.policy_processor import load_nlp as _load_nlp
+        _load_nlp()
+    except Exception as e:
+        logger.error("Failed to pre-load spaCy: %s", e, exc_info=True)
+
+
+def load_data_maps() -> None:
+    """
+    Gọi trong app lifespan startup để pre-load JSON data maps.
+    Fail-fast nếu file thiếu hoặc hỏng.
+    """
+    try:
+        from app.processor.data_mapper import preload_data_maps
+        preload_data_maps()
+    except Exception as e:
+        logger.error("Failed to pre-load data maps: %s", e, exc_info=True)

@@ -36,13 +36,23 @@ RE_SPACE      = re.compile(r"\s+")
 _nlp = None
 
 
+def load_nlp() -> None:
+    """Pre-load spaCy model lúc startup. Gọi trong lifespan."""
+    global _nlp
+    if _nlp is not None:
+        logger.info("spaCy already loaded, skipping.")
+        return
+    logger.info("Loading spaCy en_core_web_sm...")
+    _nlp = spacy.load("en_core_web_sm")
+    if "sentencizer" not in _nlp.pipe_names:
+        _nlp.add_pipe("sentencizer")
+    logger.info("spaCy loaded successfully.")
+
+
 def get_nlp():
     global _nlp
     if _nlp is None:
-        logger.info("Loading spaCy...")
-        _nlp = spacy.load("en_core_web_sm")
-        if "sentencizer" not in _nlp.pipe_names:
-            _nlp.add_pipe("sentencizer")
+        load_nlp()
     return _nlp
 
 
