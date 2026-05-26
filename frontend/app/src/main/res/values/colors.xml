@@ -62,4 +62,27 @@
     <color name="dangerous_badge_bg">#FEE2E2</color>
     <color name="safe_badge">#22C55E</color>
     <color name="safe_badge_bg">#DCFCE7</color>
+
+    <!-- ── Aliases for drawables/layouts (map to existing palette) ──── -->
+    <!-- Primary brand = accent_blue -->
+    <color name="primary">#3B82F6</color>
+    <color name="primary_dark">#1D4ED8</color>
+    <color name="primary_bg">#EFF6FF</color>
+    <!-- Criterion accent colors -->
+    <color name="criterion1_accent">#EF4444</color>
+    <color name="criterion1_accent_bg">#FEE2E2</color>
+    <color name="criterion2_accent">#3B82F6</color>
+    <color name="criterion2_accent_bg">#EFF6FF</color>
+    <color name="criterion3_accent">#F59E0B</color>
+    <color name="criterion3_accent_bg">#FEF3C7</color>
+    <!-- Surface / stat card -->
+    <color name="surface_bg_2">#F1F5F9</color>
+    <!-- App list -->
+    <color name="icon_container_bg">#EFF6FF</color>
+    <color name="analyze_btn_bg">#3B82F6</color>
+    <color name="analyze_btn_text">#FFFFFF</color>
+    <color name="text_on_primary">#FFFFFF</color>
+    <color name="divider_strong">#CBD5E1</color>
+    <color name="card_bg_elevated">#FAFAFA</color>
+    <color name="section_header_bg">#F1F5F9</color>
 </resources>

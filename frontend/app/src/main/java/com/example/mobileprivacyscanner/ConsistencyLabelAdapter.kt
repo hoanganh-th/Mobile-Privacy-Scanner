@@ -56,7 +56,7 @@ class ConsistencyLabelAdapter :
         holder.policyStatusBadge.setBackgroundResource(psBg)
         holder.policyStatusBadge.setTextColor(psColor)
 
-        // Severity badge row: only for label_fallback (no specific permission mapping)
+        // Severity badge row: only for label_fallback mode
         val sev = item.severity
         if (item.analysisMode == "label_fallback" && !sev.isNullOrBlank()) {
             val sevBg = AnalysisUiUtils.getSeverityBgDrawable(sev)
