@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- item_consistency_label.xml: Consistency finding card for Criterion 3 detail -->
+<!-- item_consistency_label.xml: Consistency finding card for Criterion 3 detail
+     Only shown for detected=true labels (Permission-Policy Consistency section) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -12,77 +13,97 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:orientation="vertical"
         android:padding="14dp">
 
-        <LinearLayout
-            android:layout_width="0dp"
+        <!-- Label name -->
+        <TextView
+            android:id="@+id/labelName"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="6dp"
+            tools:text="Vị trí" />
+
+        <!-- Policy status badge row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="4dp">
 
             <TextView
-                android:id="@+id/labelName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="15sp"
+                android:text="Chính sách:"
+                android:textSize="11sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginEnd="6dp" />
+
+            <TextView
+                android:id="@+id/policyStatusBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:textSize="10sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary"
-                android:layout_marginBottom="4dp"
-                tools:text="Vị trí" />
-
-            <!-- Detected + Policy Status row -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/detectedBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="7dp"
-                    android:paddingEnd="7dp"
-                    android:paddingTop="2dp"
-                    android:paddingBottom="2dp"
-                    android:textSize="10sp"
-                    android:layout_marginEnd="6dp"
-                    tools:text="Phát hiện"
-                    tools:background="@drawable/bg_badge_blue"
-                    tools:textColor="@color/accent_blue" />
-
-                <TextView
-                    android:id="@+id/policyStatusBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="7dp"
-                    android:paddingEnd="7dp"
-                    android:paddingTop="2dp"
-                    android:paddingBottom="2dp"
-                    android:textSize="10sp"
-                    tools:text="Đề cập"
-                    tools:background="@drawable/bg_badge_green"
-                    tools:textColor="@color/safe_badge" />
-
-            </LinearLayout>
+                tools:text="Không đề cập"
+                tools:background="@drawable/bg_badge_yellow"
+                tools:textColor="@color/severity_low" />
 
         </LinearLayout>
 
-        <!-- Max severity badge -->
-        <TextView
-            android:id="@+id/maxSeverityBadge"
-            android:layout_width="wrap_content"
+        <!-- Severity badge row: only visible for label_fallback mode -->
+        <LinearLayout
+            android:id="@+id/severityRow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            tools:text="NONE"
-            tools:background="@drawable/bg_badge_green"
-            tools:textColor="@color/severity_none" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="4dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mức độ vi phạm:"
+                android:textSize="11sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginEnd="6dp" />
+
+            <TextView
+                android:id="@+id/severityBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="MEDIUM"
+                tools:background="@drawable/bg_badge_orange"
+                tools:textColor="@color/severity_medium" />
+
+        </LinearLayout>
+
+        <!-- Label-level explanation (shown when label_explanation is non-empty) -->
+        <TextView
+            android:id="@+id/labelExplanation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary"
+            android:lineSpacingMultiplier="1.4"
+            android:layout_marginTop="4dp"
+            android:visibility="gone"
+            tools:text="Ứng dụng yêu cầu quyền vị trí nhưng chính sách không đề cập rõ ràng." />
 
     </LinearLayout>
 
@@ -97,7 +118,7 @@
         android:paddingBottom="8dp"
         android:visibility="gone" />
 
-    <!-- Label fallback explanation -->
+    <!-- Label fallback explanation (label_fallback mode, first evidence sentence) -->
     <TextView
         android:id="@+id/labelFallbackExplanation"
         android:layout_width="match_parent"

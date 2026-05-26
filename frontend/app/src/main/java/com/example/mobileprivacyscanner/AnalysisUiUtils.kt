@@ -96,6 +96,7 @@ object AnalysisUiUtils {
         "denied"        -> "Từ chối"
         "not_mentioned" -> "Không đề cập"
         "mentioned"     -> "Đề cập"
+        "unclear"       -> "Không rõ ràng"
         else            -> status
     }
 
@@ -104,6 +105,7 @@ object AnalysisUiUtils {
         "denied"        -> R.drawable.bg_badge_orange
         "not_mentioned" -> R.drawable.bg_badge_yellow
         "mentioned"     -> R.drawable.bg_badge_green
+        "unclear"       -> R.drawable.bg_badge_yellow
         else            -> R.drawable.bg_badge_blue
     }
 
@@ -112,6 +114,7 @@ object AnalysisUiUtils {
         "denied"        -> ContextCompat.getColor(context, R.color.severity_medium)
         "not_mentioned" -> ContextCompat.getColor(context, R.color.severity_low)
         "mentioned"     -> ContextCompat.getColor(context, R.color.safe_badge)
+        "unclear"       -> ContextCompat.getColor(context, R.color.severity_low)
         else            -> ContextCompat.getColor(context, R.color.text_hint)
     }
 

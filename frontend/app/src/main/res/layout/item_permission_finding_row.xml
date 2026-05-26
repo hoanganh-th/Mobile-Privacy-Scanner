@@ -11,7 +11,7 @@
     <View android:layout_width="match_parent" android:layout_height="1dp"
         android:background="@color/divider" android:layout_marginBottom="8dp" />
 
-    <!-- Permission short name + badges row -->
+    <!-- Permission short name row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -30,35 +30,80 @@
             android:fontFamily="monospace"
             tools:text="ACCESS_FINE_LOCATION" />
 
-        <TextView
-            android:id="@+id/findingConsistency"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:layout_marginStart="6dp"
-            tools:text="MATCH"
-            tools:background="@drawable/bg_badge_green"
-            tools:textColor="@color/severity_none" />
+    </LinearLayout>
 
-        <TextView
-            android:id="@+id/findingSeverity"
-            android:layout_width="wrap_content"
+    <!-- Severity and Consistency badges row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <!-- Severity section -->
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:layout_marginStart="4dp"
-            tools:text="NONE"
-            tools:background="@drawable/bg_badge_green"
-            tools:textColor="@color/severity_none" />
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mức độ nghiêm trọng:"
+                android:textSize="10sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginEnd="6dp" />
+
+            <TextView
+                android:id="@+id/findingSeverity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="NONE"
+                tools:background="@drawable/bg_badge_green"
+                tools:textColor="@color/severity_none" />
+
+        </LinearLayout>
+
+        <!-- Consistency section -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginStart="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tính nhất quán:"
+                android:textSize="10sp"
+                android:textColor="@color/text_secondary"
+                android:layout_marginEnd="6dp" />
+
+            <TextView
+                android:id="@+id/findingConsistency"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                tools:text="MATCH"
+                tools:background="@drawable/bg_badge_green"
+                tools:textColor="@color/severity_none" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

@@ -235,7 +235,27 @@
                     android:gravity="center" tools:text="Không khớp: 1" />
             </LinearLayout>
 
-            <!-- Consistency Labels List -->
+            <!-- Extracted Data from Privacy Policy (chip section) -->
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:background="@color/divider" android:layout_marginBottom="16dp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/extracted_data_title"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:layout_marginBottom="4dp" />
+
+            <!-- Chip wrap container (populated programmatically row-by-row) -->
+            <LinearLayout
+                android:id="@+id/extractedDataChipsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Permission-Policy Consistency List -->
             <View android:layout_width="match_parent" android:layout_height="1dp"
                 android:background="@color/divider" android:layout_marginBottom="16dp" />
             <TextView

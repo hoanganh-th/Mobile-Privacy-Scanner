@@ -187,6 +187,8 @@ data class ConsistencyLabel(
     @SerializedName("consistency") val consistency: String?,
     @SerializedName("severity") val severity: String?,
     @SerializedName("max_severity") val maxSeverity: String,
+    @SerializedName("label_explanation") val labelExplanation: String?,
+    @SerializedName("app_has_any_permission") val appHasAnyPermission: Boolean?,
     @SerializedName("permission_findings") val permissionFindings: List<PermissionFinding>
 )
 

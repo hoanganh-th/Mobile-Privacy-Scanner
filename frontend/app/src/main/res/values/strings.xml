@@ -52,7 +52,10 @@
     <string name="policy_not_found">✗ Không tìm thấy Chính sách bảo mật</string>
     <string name="policy_url_label">Nguồn: %s</string>
     <string name="findings_title">Thống Kê Vi Phạm</string>
-    <string name="consistency_labels_title">Danh Sách Phát Hiện</string>
+    <string name="consistency_labels_title">Phân Tích Nhất Quán Permission</string>
+    <string name="extracted_data_title">Dữ Liệu Trích Xuất Từ Chính Sách</string>
+    <string name="extracted_data_mentioned">Được đề cập</string>
+    <string name="extracted_data_not_mentioned">Chưa được đề cập</string>
     <string name="high_findings_label">Nghiêm trọng</string>
     <string name="medium_findings_label">Trung bình</string>
     <string name="low_findings_label">Nhẹ</string>

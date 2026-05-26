@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 
 /**
  * Adapter for consistency label cards in Criterion 3 detail screen.
+ * Only shows labels where detected = true (Permission-Policy Consistency section).
  * Renders both permission_level and label_fallback analysis modes.
  */
 class ConsistencyLabelAdapter :
@@ -26,9 +27,10 @@ class ConsistencyLabelAdapter :
 
     inner class VH(view: View) : RecyclerView.ViewHolder(view) {
         val labelName: TextView = view.findViewById(R.id.labelName)
-        val detectedBadge: TextView = view.findViewById(R.id.detectedBadge)
         val policyStatusBadge: TextView = view.findViewById(R.id.policyStatusBadge)
-        val maxSeverityBadge: TextView = view.findViewById(R.id.maxSeverityBadge)
+        val severityRow: LinearLayout = view.findViewById(R.id.severityRow)
+        val severityBadge: TextView = view.findViewById(R.id.severityBadge)
+        val labelExplanation: TextView = view.findViewById(R.id.labelExplanation)
         val permFindingsContainer: LinearLayout = view.findViewById(R.id.permissionFindingsContainer)
         val labelFallbackText: TextView = view.findViewById(R.id.labelFallbackExplanation)
         val evidenceContainer: LinearLayout = view.findViewById(R.id.evidenceContainer)
@@ -47,30 +49,34 @@ class ConsistencyLabelAdapter :
 
         holder.labelName.text = item.labelName
 
-        // Detected badge
-        if (item.detected) {
-            holder.detectedBadge.text = "Phát hiện"
-            holder.detectedBadge.setBackgroundResource(R.drawable.bg_badge_blue)
-            holder.detectedBadge.setTextColor(ContextCompat.getColor(ctx, R.color.accent_blue))
-        } else {
-            holder.detectedBadge.text = "Không phát hiện"
-            holder.detectedBadge.setBackgroundResource(R.drawable.bg_badge_yellow)
-            holder.detectedBadge.setTextColor(ContextCompat.getColor(ctx, R.color.severity_low))
-        }
-
-        // Policy status badge
+        // Policy status badge (prefixed with "Chính sách:" in layout)
         val psBg = AnalysisUiUtils.getPolicyStatusBgDrawable(item.policyStatus)
         val psColor = AnalysisUiUtils.getPolicyStatusColor(ctx, item.policyStatus)
         holder.policyStatusBadge.text = AnalysisUiUtils.getPolicyStatusLabel(item.policyStatus)
         holder.policyStatusBadge.setBackgroundResource(psBg)
         holder.policyStatusBadge.setTextColor(psColor)
 
-        // Max severity badge
-        val sevBg = AnalysisUiUtils.getSeverityBgDrawable(item.maxSeverity)
-        val sevColor = AnalysisUiUtils.getSeverityColor(ctx, item.maxSeverity)
-        holder.maxSeverityBadge.text = item.maxSeverity
-        holder.maxSeverityBadge.setBackgroundResource(sevBg)
-        holder.maxSeverityBadge.setTextColor(sevColor)
+        // Severity badge row: only for label_fallback (no specific permission mapping)
+        val sev = item.severity
+        if (item.analysisMode == "label_fallback" && !sev.isNullOrBlank()) {
+            val sevBg = AnalysisUiUtils.getSeverityBgDrawable(sev)
+            val sevColor = AnalysisUiUtils.getSeverityColor(ctx, sev)
+            holder.severityBadge.text = sev.uppercase()
+            holder.severityBadge.setBackgroundResource(sevBg)
+            holder.severityBadge.setTextColor(sevColor)
+            holder.severityRow.visibility = View.VISIBLE
+        } else {
+            holder.severityRow.visibility = View.GONE
+        }
+
+        // Label-level explanation from backend field "label_explanation"
+        val expl = item.labelExplanation
+        if (!expl.isNullOrBlank()) {
+            holder.labelExplanation.text = expl
+            holder.labelExplanation.visibility = View.VISIBLE
+        } else {
+            holder.labelExplanation.visibility = View.GONE
+        }
 
         // ── Content based on analysis mode ──
         holder.permFindingsContainer.removeAllViews()
