@@ -19,13 +19,12 @@ object AnalysisUiUtils {
         "LOW"      -> ContextCompat.getColor(context, R.color.risk_low)
         "MEDIUM"   -> ContextCompat.getColor(context, R.color.risk_medium)
         "HIGH"     -> ContextCompat.getColor(context, R.color.risk_high)
-        "CRITICAL" -> ContextCompat.getColor(context, R.color.risk_critical)
         else       -> ContextCompat.getColor(context, R.color.risk_medium)
     }
 
     fun getRiskScoreCardDrawable(riskLevel: String): Int = when (riskLevel.uppercase()) {
         "LOW"             -> R.drawable.bg_score_card_green
-        "HIGH", "CRITICAL" -> R.drawable.bg_score_card_red
+        "HIGH"            -> R.drawable.bg_score_card_red
         else              -> R.drawable.bg_score_card_orange
     }
 

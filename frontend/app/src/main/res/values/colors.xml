@@ -14,14 +14,15 @@
     <color name="tracker_unknown">#757575</color>         <!-- grey -->
 
     <!-- ── Risk Level Colors ─────────────────────────────────────────── -->
-    <color name="risk_low">#22C55E</color>            <!-- green -->
-    <color name="risk_medium">#F97316</color>         <!-- orange -->
-    <color name="risk_high">#EF4444</color>           <!-- red -->
-    <color name="risk_critical">#991B1B</color>       <!-- dark red -->
-    <color name="risk_low_bg">#DCFCE7</color>         <!-- green bg -->
-    <color name="risk_medium_bg">#FFEDD5</color>      <!-- orange bg -->
-    <color name="risk_high_bg">#FEE2E2</color>        <!-- red bg -->
-    <color name="risk_critical_bg">#FEE2E2</color>    <!-- dark red bg -->
+    <!-- HIGH CONTRAST RISK LEVELS -->
+    <color name="risk_low">#15803D</color>            <!-- Deep green -->
+    <color name="risk_medium">#C2410C</color>         <!-- Deep orange/rust -->
+    <color name="risk_high">#B91C1C</color>           <!-- Deep red -->
+
+    <!-- Light backgrounds for risk levels for text/chips -->
+    <color name="risk_low_bg">#DCFCE7</color>
+    <color name="risk_medium_bg">#FFEDD5</color>
+    <color name="risk_high_bg">#FEE2E2</color>
 
     <!-- ── Sensitivity Colors ────────────────────────────────────────── -->
     <color name="sensitivity_high">#EF4444</color>
