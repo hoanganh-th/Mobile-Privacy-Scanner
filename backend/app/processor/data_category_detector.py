@@ -194,7 +194,12 @@ class DataCategoryDetector:
         self.model = BertForSequenceClassification.from_pretrained(str(model_dir))
         self.model.eval()
 
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        if torch.backends.mps.is_available():
+            self.device = torch.device("mps")
+        elif torch.cuda.is_available():
+            self.device = torch.device("cuda")
+        else:
+            self.device = torch.device("cpu")
         self.model.to(self.device)
         logger.info("BERT model loaded on %s", self.device)
 
