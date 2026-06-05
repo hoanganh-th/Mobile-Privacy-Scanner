@@ -55,15 +55,34 @@
 
         </LinearLayout>
 
-        <!-- Analyze Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/analyzeButton"
+        <!-- Buttons column -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:layout_marginStart="12dp"
-            android:text="@string/analyze_button"
-            android:textSize="12sp"
-            style="@style/Widget.Material3.Button.OutlinedButton" />
+            android:gravity="center">
+
+            <!-- Deep Analyze Button (backend) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/analyzeButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/analyze_button"
+                android:textSize="11sp"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+
+            <!-- Quick Analyze Button (on-device) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/quickAnalyzeButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Phân Tích Nhanh"
+                android:textSize="11sp"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

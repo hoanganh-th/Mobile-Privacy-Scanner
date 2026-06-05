@@ -31,6 +31,8 @@ class ConsistencyLabelAdapter :
         val severityRow: LinearLayout = view.findViewById(R.id.severityRow)
         val severityBadge: TextView = view.findViewById(R.id.severityBadge)
         val labelExplanation: TextView = view.findViewById(R.id.labelExplanation)
+        val inlineEvidenceContainer: LinearLayout = view.findViewById(R.id.inlineEvidenceContainer)
+        val inlineEvidenceList: LinearLayout = view.findViewById(R.id.inlineEvidenceList)
         val permFindingsContainer: LinearLayout = view.findViewById(R.id.permissionFindingsContainer)
         val labelFallbackText: TextView = view.findViewById(R.id.labelFallbackExplanation)
         val evidenceContainer: LinearLayout = view.findViewById(R.id.evidenceContainer)
@@ -109,16 +111,45 @@ class ConsistencyLabelAdapter :
                 explanationTv.text = pf.explanation
                 holder.permFindingsContainer.addView(row)
             }
-        } else if (item.analysisMode == "label_fallback") {
+        } else if (item.analysisMode == "label_fallback" && item.policyStatus != "mentioned") {
+            // For "mentioned" status, evidence is shown in the inline block below instead
             holder.labelFallbackText.text = item.evidence.firstOrNull() ?: ""
             holder.labelFallbackText.visibility = View.VISIBLE
         }
 
-        // Evidence block – collect all evidence from permission findings or label
-        val allEvidence = if (item.permissionFindings.isNotEmpty()) {
-            item.permissionFindings.flatMap { it.evidence }
+        // ── Inline evidence (policyStatus = "mentioned"): shown right after badges ──
+        holder.inlineEvidenceContainer.visibility = View.GONE
+        holder.inlineEvidenceList.removeAllViews()
+
+        if (item.policyStatus == "mentioned") {
+            // Collect evidence: prefer label evidence, deduplicate
+            val mentionedEvidence = (item.evidence +
+                item.permissionFindings.flatMap { it.evidence })
+                .distinct()
+                .filter { it.isNotBlank() }
+
+            if (mentionedEvidence.isNotEmpty()) {
+                holder.inlineEvidenceContainer.visibility = View.VISIBLE
+                val inflater = LayoutInflater.from(ctx)
+                for (ev in mentionedEvidence) {
+                    val evView = inflater.inflate(
+                        R.layout.item_evidence_quote, holder.inlineEvidenceList, false
+                    ) as TextView
+                    evView.text = "\"$ev\""
+                    holder.inlineEvidenceList.addView(evView)
+                }
+            }
+        }
+
+        // Evidence block (bottom) – only for non-"mentioned" statuses, deduplicated
+        val allEvidence = if (item.policyStatus != "mentioned") {
+            if (item.permissionFindings.isNotEmpty()) {
+                item.permissionFindings.flatMap { it.evidence }
+            } else {
+                item.evidence
+            }.distinct().filter { it.isNotBlank() }
         } else {
-            item.evidence
+            emptyList()
         }
 
         if (allEvidence.isNotEmpty()) {

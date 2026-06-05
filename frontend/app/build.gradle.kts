@@ -65,8 +65,15 @@ dependencies {
     // HTTP client
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
+    // HTML parser (tương đương BeautifulSoup trong Python)
+    implementation("org.jsoup:jsoup:1.17.2")
+
     // JSON serialization
     implementation("com.google.code.gson:gson:2.10.1")
+    
+    // ONNX Runtime for ML inference
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.16.0")
+    
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

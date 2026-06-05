@@ -77,7 +77,7 @@
 
     <!-- ── Analyze App Activity ────────────────────────────────────────────── -->
     <string name="analyze_app_title">Phân Tích Ứng Dụng</string>
-    <string name="analyze_button">Phân Tích</string>
+    <string name="analyze_button">Phân Tích Chi Tiết</string>
     <string name="analyzing_in_progress">Đang phân tích ứng dụng…</string>
 
     <!-- ── Criteria Summary Card ──────────────────────────────────────────── -->

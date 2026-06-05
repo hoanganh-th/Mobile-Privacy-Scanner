@@ -105,6 +105,32 @@
             android:visibility="gone"
             tools:text="Ứng dụng yêu cầu quyền vị trí nhưng chính sách không đề cập rõ ràng." />
 
+        <!-- Inline evidence block: shown immediately after badge when policyStatus = mentioned -->
+        <LinearLayout
+            android:id="@+id/inlineEvidenceContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/evidence_title"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_hint"
+                android:layout_marginBottom="4dp" />
+
+            <LinearLayout
+                android:id="@+id/inlineEvidenceList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
     <!-- Permission findings list (permission_level mode) -->

@@ -54,6 +54,11 @@
             android:name=".Criterion3DetailActivity"
             android:exported="false"
             android:parentActivityName=".AnalysisResultActivity" />
+        <!-- Quick Analysis (on-device, no backend) -->
+        <activity
+            android:name=".QuickAnalysisActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
     </application>
 
 </manifest>

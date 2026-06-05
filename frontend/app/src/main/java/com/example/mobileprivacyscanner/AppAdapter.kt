@@ -13,7 +13,8 @@ import com.example.mobileprivacyscanner.databinding.ItemAppBinding
  */
 class AppAdapter(
     private val onItemClick: (String) -> Unit,
-    private val onAnalyzeClick: (String) -> Unit = {}
+    private val onAnalyzeClick: (String) -> Unit = {},
+    private val onQuickAnalyzeClick: (String) -> Unit = {}
 ) : RecyclerView.Adapter<AppAdapter.AppViewHolder>() {
 
     private var appList: List<AppInfo> = emptyList()
@@ -34,7 +35,7 @@ class AppAdapter(
             parent,
             false
         )
-        return AppViewHolder(binding, onItemClick, onAnalyzeClick)
+        return AppViewHolder(binding, onItemClick, onAnalyzeClick, onQuickAnalyzeClick)
     }
 
     override fun onBindViewHolder(holder: AppViewHolder, position: Int) {
@@ -53,7 +54,8 @@ class AppAdapter(
     inner class AppViewHolder(
         private val binding: ItemAppBinding,
         private val onItemClick: (String) -> Unit,
-        private val onAnalyzeClick: (String) -> Unit
+        private val onAnalyzeClick: (String) -> Unit,
+        private val onQuickAnalyzeClick: (String) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(appInfo: AppInfo) {
@@ -67,12 +69,17 @@ class AppAdapter(
                 // Set package name
                 packageName.text = appInfo.packageName
                 
-                // Set analyze button click listener
+                // Set analyze button click listener (deep analysis via backend)
                 analyzeButton.setOnClickListener {
                     onAnalyzeClick(appInfo.packageName)
                 }
-                
-                // Set item click listener (whole card, but not the button)
+
+                // Set quick analyze button click listener (on-device, no backend)
+                quickAnalyzeButton.setOnClickListener {
+                    onQuickAnalyzeClick(appInfo.packageName)
+                }
+
+                // Set item click listener (whole card, but not the buttons)
                 root.setOnClickListener {
                     onItemClick(appInfo.packageName)
                 }
