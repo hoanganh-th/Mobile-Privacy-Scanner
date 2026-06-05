@@ -76,7 +76,7 @@ def assign_permission_status(
     # Rules:
     #    pos ≠ ∅, neg = ∅  → "collected"  (evidence = pos)
     #    pos = ∅, neg ≠ ∅  → "denied"     (negated_evidence = neg)
-    #   pos ≠ ∅, neg ≠ ∅  → "unclear"    (conflict → clean output)
+    #   pos ≠ ∅, neg ≠ ∅  → "unclear"    (conflict → return both for user visibility)
     #   pos = ∅, neg = ∅  → "unclear"    (fallback)
 
     has_pos = len(pos_sentences) > 0
@@ -87,9 +87,9 @@ def assign_permission_status(
     elif not has_pos and has_neg:
         return "denied", [], neg_sentences
     elif has_pos and has_neg:
-        return "unclear", [], []   # conflict → clean output
+        return "unclear", pos_sentences, neg_sentences
     else:
-        return "unclear", [], []   # no evidence at all
+        return "unclear", [], []
 
 
 def assign_label_status(
@@ -110,25 +110,17 @@ def assign_label_status(
         statuses = {p.status for p in permission_results}
 
         if "collected" in statuses:
-            # Lấy evidence từ các permission collected
-            evidence = []
-            for p in permission_results:
-                if p.status == "collected":
-                    evidence.extend(p.evidence)
             return LabelLevelResult(
                 status="mentioned",
-                evidence=list(dict.fromkeys(evidence)),  # deduplicate giữ thứ tự
+                evidence=[],
                 negated_evidence=[],
             )
 
         if statuses == {"denied"}:
-            neg_evidence = []
-            for p in permission_results:
-                neg_evidence.extend(p.negated_evidence)
             return LabelLevelResult(
                 status="denied",
                 evidence=[],
-                negated_evidence=list(dict.fromkeys(neg_evidence)),
+                negated_evidence=[],
             )
 
         # Có "unclear" hoặc mix → unclear
@@ -159,11 +151,11 @@ def assign_label_status(
     if has_label_pos and has_label_neg:
         return LabelLevelResult(
             status="unclear",
-            evidence=[],
-            negated_evidence=[],
+            evidence=label_pos_sentences,
+            negated_evidence=label_neg_sentences,
         )
 
-    # Priority 3: BERT detect nhưng không keyword
+    # Priority 3: BERT detect nhưng không keyword, hiện tại đang không lưu, có nên lưu ?
     if bert_detected:
         return LabelLevelResult(
             status="unclear",
@@ -235,7 +227,7 @@ class DataCategoryDetector:
         if not sentences:
             return self.empty_result()
 
-        # Tầng 1.1 — Full BERT inference
+        # Full BERT inference
         scores = self.infer(sentences)  # [N × num_labels]
 
         # Per-label processing

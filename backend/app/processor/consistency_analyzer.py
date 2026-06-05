@@ -31,7 +31,6 @@ DEFAULT_KEYWORD_MAP_PATH = PROJECT_ROOT / "data" / "nlp_keyword_map.json"
 
 # Hàm load keyword map JSON và trích xuất mapping: label → list of permissions.
 # Dùng để xác định permissions thuộc mỗi label, phục vụ cho việc đánh giá consistency.
-# Permissions đã được lưu dạng đầy đủ (android.permission.*) trong JSON.
 def load_label_permission_map(path: Path) -> Dict[str, List[str]]:
     if not path.exists():
         raise FileNotFoundError(f"Keyword map not found: {path}")
@@ -45,7 +44,6 @@ def load_label_permission_map(path: Path) -> Dict[str, List[str]]:
             continue
         perms = []
         for entry in value.get("analysis_permissions", []):
-            # ✅ Permissions lưu dạng đầy đủ: "android.permission.CAMERA"
             perms.append(entry["permission"])
         label_perm_map[key] = perms
 
@@ -192,16 +190,9 @@ def check_consistency(
     kw_path = Path(keyword_map_path) if keyword_map_path else DEFAULT_KEYWORD_MAP_PATH
     label_perm_map = load_label_permission_map(kw_path)
 
-    # ✅ Normalize app permissions thành set (lookup nhanh)
-    # Permissions từ app có thể là full format (android.permission.CAMERA) hoặc short format (CAMERA)
-    # nhưng keyword_map giờ lưu full format, nên normalize app permissions để match
-    app_perm_set: Set[str] = set()
-    for perm in app_permissions:
-        perm = perm.strip()
-        # Nếu permission không có dấu chấm → thêm prefix "android.permission."
-        if "." not in perm:
-            perm = f"android.permission.{perm}"
-        app_perm_set.add(perm)
+    # Lấy app permissions thành set (lookup nhanh)
+    # Permissions từ app đã ở full format (vd: android.permission.CAMERA)
+    app_perm_set: Set[str] = {perm.strip() for perm in app_permissions}
 
     # Xử lý từng label
     labels_output: Dict[str, LabelFinding] = {}
@@ -220,6 +211,7 @@ def check_consistency(
         app_perms_in_label = [p for p in known_permissions if p in app_perm_set]
 
         # Nếu không có policy result cho label → tạo default
+        # Nếu có label trong keyword map nhưng không detect được trong policy
         if label_result is None:
             labels_output[label] = handle_missing_label(
                 label, app_perms_in_label, known_permissions
@@ -238,7 +230,7 @@ def check_consistency(
         else:
             # RULE 2: Không có permission-level → fallback label-level
             labels_output[label] = handle_label_fallback(
-                label_result, app_perms_in_label,
+                label_result, app_perms_in_label, known_permissions,
             )
 
     # Build summary
@@ -334,10 +326,56 @@ def handle_permission_level(
 def handle_label_fallback(
     label_result: LabelResult,
     app_perms_in_label: List[str],
+    known_permissions: List[str],
 ) -> LabelFinding:
 
     # Xử lý label KHÔNG có detected permissions (RULE 2).
-    # Fallback sang label-level consistency.
+    #
+    # Case A: detected=False (BERT không detect) + app có permissions
+    #   → Tạo permission-level findings cho từng permission app có.
+    #   → Giúp frontend hiển thị chi tiết permission nào thiếu coverage.
+    #
+    # Case B: detected=True (BERT detect, label keywords matched) nhưng
+    #   không có permission-level keywords
+    #   → Giữ label-level fallback (có evidence ở label-level).
+
+    app_perm_set = set(app_perms_in_label)
+
+    # Case A: Label không detect + app có permissions → permission-level findings
+    if not label_result.detected and app_perm_set:
+        perm_findings: List[PermissionFinding] = []
+
+        for perm_name in known_permissions:
+            if perm_name not in app_perm_set:
+                continue  # app không có → skip
+
+            consistency, severity = evaluate_permission_consistency(
+                "not_mentioned", True,
+            )
+
+            perm_findings.append(PermissionFinding(
+                permission=perm_name,
+                policy_status="not_mentioned",
+                app_has_permission=True,
+                consistency=consistency,
+                severity=severity,
+                confidence=0.0,
+                evidence=[],
+                negated_evidence=[],
+            ))
+
+        return LabelFinding(
+            detected=False,
+            confidence=label_result.confidence,
+            policy_status=label_result.label_level.status,
+            evidence=[],
+            negated_evidence=[],
+            consistency=None,
+            severity=None,
+            permissions=perm_findings,
+        )
+
+    # Case B: detected=True → label-level fallback (có evidence)
     app_has_any = len(app_perms_in_label) > 0
 
     consistency, severity = evaluate_label_fallback_consistency(
@@ -364,19 +402,55 @@ def handle_missing_label(
 
     # Xử lý label có trong keyword map nhưng KHÔNG có trong policy result.
     # Coi như not_mentioned toàn bộ.
-    app_has_any = len(app_perms_in_label) > 0
+    #
+    # Nếu app CÓ permissions thuộc label → tạo permission-level findings
+    # cho từng permission (not_mentioned + MISMATCH MEDIUM).
+    # Nhất quán với handle_permission_level (line 288-312).
 
-    consistency, severity = evaluate_label_fallback_consistency(
-        "not_mentioned", app_has_any,
-    )
+    perm_findings: List[PermissionFinding] = []
 
+    for perm_name in known_permissions:
+        app_has = perm_name in set(app_perms_in_label)
+        if not app_has:
+            continue  # app không có → skip (implicit MATCH)
+
+        consistency, severity = evaluate_permission_consistency(
+            "not_mentioned", True,
+        )
+
+        perm_findings.append(PermissionFinding(
+            permission=perm_name,
+            policy_status="not_mentioned",
+            app_has_permission=True,
+            consistency=consistency,
+            severity=severity,
+            confidence=0.0,
+            evidence=[],
+            negated_evidence=[],
+        ))
+
+    # Label-level: không gán consistency nếu có permission findings
+    # (giống handle_permission_level), fallback nếu không có
+    if perm_findings:
+        return LabelFinding(
+            detected=False,
+            confidence=0.0,
+            policy_status="not_mentioned",
+            evidence=[],
+            negated_evidence=[],
+            consistency=None,
+            severity=None,
+            permissions=perm_findings,
+        )
+
+    # Không có permission nào thuộc app → label-level fallback
     return LabelFinding(
         detected=False,
         confidence=0.0,
         policy_status="not_mentioned",
         evidence=[],
         negated_evidence=[],
-        consistency=consistency,
-        severity=severity,
+        consistency=None,
+        severity=None,
         permissions=[],
     )
