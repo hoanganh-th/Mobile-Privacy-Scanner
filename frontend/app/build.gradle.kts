@@ -39,6 +39,10 @@ android {
     buildFeatures {
         viewBinding = true
     }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
@@ -72,9 +76,13 @@ dependencies {
     implementation("com.google.code.gson:gson:2.10.1")
     
     // ONNX Runtime for ML inference
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.16.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.18.0")
+    // Native bindings cho Desktop (macOS/Windows/Linux) để chạy Unit Test trên máy tính
+    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.18.0")
     
     testImplementation(libs.junit)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
 }

@@ -327,16 +327,8 @@ class MainAnalysisViewModel(application: android.app.Application) : AndroidViewM
 
                 // Build permission details
                 val permissionDetails = appData.permissions.map { perm ->
-                    try {
-                        val permInfo = packageManager.getPermissionInfo(perm, 0)
-                        @Suppress("DEPRECATION")
-                        val isDangerous =
-                            (permInfo.protectionLevel and android.content.pm.PermissionInfo.PROTECTION_MASK_BASE) ==
-                                    android.content.pm.PermissionInfo.PROTECTION_DANGEROUS
-                        PermissionDetail(name = perm, isDangerous = isDangerous)
-                    } catch (e: Exception) {
-                        PermissionDetail(name = perm, isDangerous = false)
-                    }
+                    val isDangerous = PermissionRiskAnalyzer.isDangerous(perm, packageManager)
+                    PermissionDetail(name = perm, isDangerous = isDangerous)
                 }
 
                 // Send to backend

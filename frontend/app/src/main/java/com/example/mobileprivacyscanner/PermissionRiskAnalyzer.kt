@@ -3,20 +3,12 @@ package com.example.mobileprivacyscanner
 import android.content.pm.PackageManager
 import android.util.Log
 
-/**
- * Phân tích danh sách permission: phân loại dangerous/normal, đánh giá rủi ro.
- *
- * Logic hoàn toàn offline — không cần internet hay model.
- * Danh sách DANGEROUS_PERMISSIONS lấy từ Android API level 24+.
- */
+// Phân tích danh sách permission: phân loại dangerous/normal, đánh giá rủi ro.
 object PermissionRiskAnalyzer {
 
     private const val TAG = "PermissionRiskAnalyzer"
 
-    /**
-     * Tập hợp dangerous permissions theo Android docs.
-     * Ref: https://developer.android.com/reference/android/Manifest.permission
-     */
+    // Danh sách permission nguy hiểm dùng để đánh giá nếu PackageManager không có thông tin.
     private val DANGEROUS_PERMISSIONS = setOf(
         // Contacts
         "android.permission.READ_CONTACTS",
@@ -72,12 +64,7 @@ object PermissionRiskAnalyzer {
         "android.permission.UWB_RANGING",
     )
 
-    /**
-     * Phân tích danh sách permission và trả về [PermissionQuickResult].
-     *
-     * @param permissions   Danh sách permission khai báo trong manifest
-     * @param packageManager Dùng để verify protection level thực tế (optional, fallback về hardcoded list)
-     */
+    // Hàm phân tích danh sách permission.
     fun analyze(
         permissions: List<String>,
         packageManager: PackageManager? = null
@@ -117,9 +104,8 @@ object PermissionRiskAnalyzer {
         )
     }
 
-    // ──────────────────────────────────────────────────────────────────────────
-
-    private fun isDangerous(permission: String, pm: PackageManager?): Boolean {
+    // Hàm check protection level của permission.
+    fun isDangerous(permission: String, pm: PackageManager?): Boolean {
         // Ưu tiên dùng PackageManager để check protection level thực tế
         if (pm != null) {
             return try {

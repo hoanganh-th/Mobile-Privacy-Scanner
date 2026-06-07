@@ -32,7 +32,7 @@ data class PolicyQuickResult(
 ) {
     companion object {
         /** Labels nguy hiểm → góp phần tăng risk */
-        val HIGH_RISK_LABELS = setOf("SHARING", "ADVERTISING", "COLLECTION")
+        val HIGH_RISK_LABELS = setOf("location", "contacts", "camera", "microphone", "call_log")
 
         fun fromQuickPolicyAnalysis(
             result: QuickPolicyAnalysis,
