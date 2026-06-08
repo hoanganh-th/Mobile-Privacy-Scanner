@@ -20,7 +20,7 @@ from app.processor.policy_processor import process_policy_text
 from app.processor.consistency_analyzer import check_consistency, load_label_permission_map
 from app.processor.scorer import calculate_risk_score
 from app.processor.explainer import build_display
-from app.service.policy_fetcher import get_policy
+from app.service.policy_fetcher import get_policy_url, fetch_html, extract_text
 
 # DataCategoryDetector được inject qua dependency (singleton)
 from app.processor.data_category_detector import DataCategoryDetector
@@ -98,15 +98,24 @@ async def run_pipeline(
 
     logger.debug("Step 2: PolicyFetcher — fetching policy for %s", package_name)
     try:
-        policy_data = await get_policy(package_name)
-        if policy_data and policy_data.get("content"):
-            raw_policy_content = policy_data["content"]
-            policy_url = policy_data.get("url")
-            policy_available = True
-            logger.debug("Step 2: Policy fetched (%d chars)", len(raw_policy_content))
+        policy_url = await get_policy_url(package_name)
+        if policy_url:
+            html = await fetch_html(policy_url)
+            if html:
+                content = extract_text(html)
+                if content:
+                    raw_policy_content = content
+                    policy_available = True
+                    logger.debug("Step 2: Policy fetched (%d chars)", len(raw_policy_content))
+                else:
+                    policy_error = "Cannot extract text content from policy URL"
+                    logger.warning("Step 2: Content extracted is empty for %s", package_name)
+            else:
+                policy_error = "Failed to fetch policy HTML content"
+                logger.warning("Step 2: Failed to fetch HTML for %s", package_name)
         else:
             policy_error = "No privacy policy URL found on Google Play"
-            logger.warning("Step 2: No policy for %s", package_name)
+            logger.warning("Step 2: No policy URL for %s", package_name)
     except Exception as e:
         policy_error = f"Policy fetch error: {e}"
         logger.error("Step 2: Policy fetch failed: %s", e)
