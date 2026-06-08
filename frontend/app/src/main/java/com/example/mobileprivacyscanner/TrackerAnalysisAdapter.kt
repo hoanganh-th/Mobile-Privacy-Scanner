@@ -11,10 +11,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 
-/**
- * Adapter for tracker items in Criterion 1 detail screen.
- * Each row displays tracker information including website and signatures.
- */
+// Adapter cho hiển thị kết quả phân tích tracker trong criterion 1
 class TrackerAnalysisAdapter :
     ListAdapter<TrackerItem, TrackerAnalysisAdapter.VH>(DIFF) {
 

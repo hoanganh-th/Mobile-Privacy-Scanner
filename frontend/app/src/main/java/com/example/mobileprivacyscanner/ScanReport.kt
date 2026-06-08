@@ -2,12 +2,7 @@ package com.example.mobileprivacyscanner
 
 import com.google.gson.annotations.SerializedName
 
-// ─── Root response ────────────────────────────────────────────────────────────
 
-/**
- * Root response object returned by the backend after analysis.
- * Maps to the top-level fields of the API JSON response.
- */
 data class ScanReport(
     @SerializedName("package_name") val packageName: String,
     @SerializedName("app_name") val appName: String,
@@ -20,7 +15,7 @@ data class ScanReport(
     @SerializedName("policy_error") val policyError: String?
 )
 
-// ─── Score ────────────────────────────────────────────────────────────────────
+// Score
 
 data class ScoreReport(
     @SerializedName("total_score") val totalScore: Double,
@@ -70,7 +65,7 @@ data class ConsistencyFindings(
     @SerializedName("none") val none: Int
 )
 
-// ─── Display ──────────────────────────────────────────────────────────────────
+// Display
 
 data class DisplayReport(
     @SerializedName("risk_description") val riskDescription: String,
@@ -91,7 +86,7 @@ data class CriteriaSummary(
     @SerializedName("has_issue") val hasIssue: Boolean
 )
 
-// ─── Criterion 1 Display ─────────────────────────────────────────────────────
+// Criterion 1 Display
 
 data class Criterion1Display(
     @SerializedName("score") val score: Double,
@@ -120,7 +115,7 @@ data class TrackerItem(
     @SerializedName("is_counted") val isCounted: Boolean
 )
 
-// ─── Criterion 2 Display ─────────────────────────────────────────────────────
+// Criterion 2 Display
 
 data class Criterion2Display(
     @SerializedName("score") val score: Double,
@@ -156,7 +151,7 @@ data class DataTypeRef(
     @SerializedName("score") val score: Int
 )
 
-// ─── Criterion 3 Display ─────────────────────────────────────────────────────
+// Criterion 3 Display
 
 data class Criterion3Display(
     @SerializedName("score") val score: Double,
