@@ -48,8 +48,8 @@
 
     <!-- ── Criterion 3: Policy Consistency ───────────────────────────────── -->
     <string name="criterion3_title">Nhất Quán Chính Sách</string>
-    <string name="policy_found">✓ Đã tìm thấy Chính sách bảo mật</string>
-    <string name="policy_not_found">✗ Không tìm thấy Chính sách bảo mật</string>
+    <string name="policy_found">Đã tìm thấy Chính sách bảo mật</string>
+    <string name="policy_not_found">Không tìm thấy Chính sách bảo mật</string>
     <string name="policy_url_label">Nguồn: %s</string>
     <string name="findings_title">Thống Kê Vi Phạm</string>
     <string name="consistency_labels_title">Phân Tích Nhất Quán Permission</string>

@@ -1,27 +1,18 @@
 package com.example.mobileprivacyscanner
 
-/**
- * Embedded tracker signature database.
- *
- * Each entry maps a well-known tracker SDK to one or more DEX package prefixes
- * that uniquely identify it in compiled bytecode.  The list is based on the
- * Exodus Privacy tracker database and other public intelligence.
- *
- * Format: TrackerSignature(name, category, packagePrefixes, website)
- */
+
 object TrackerDatabase {
 
     data class TrackerSignature(
         val name: String,
         val category: TrackerCategory,
-        /** DEX class-name prefixes (with '/' as separator, as found in dex class descriptors) */
         val packagePrefixes: List<String>,
         val website: String = ""
     )
 
     val signatures: List<TrackerSignature> = listOf(
 
-        // ── Analytics ─────────────────────────────────────────────────────────
+        // Analytics
         TrackerSignature(
             name = "Firebase Analytics",
             category = TrackerCategory.ANALYTICS,
@@ -179,7 +170,7 @@ object TrackerDatabase {
             website = "https://newrelic.com"
         ),
 
-        // ── Advertising ───────────────────────────────────────────────────────
+        // Advertising
         TrackerSignature(
             name = "Google AdMob",
             category = TrackerCategory.ADVERTISING,
@@ -286,7 +277,7 @@ object TrackerDatabase {
             website = "https://criteo.com"
         ),
 
-        // ── Crash Reporting ───────────────────────────────────────────────────
+        // Crash Reporting
         TrackerSignature(
             name = "Firebase Crashlytics",
             category = TrackerCategory.CRASH_REPORTING,
@@ -333,7 +324,7 @@ object TrackerDatabase {
             website = "https://github.com/ACRA/acra"
         ),
 
-        // ── Fingerprinting / Device ID ────────────────────────────────────────
+        // Fingerprinting / Device ID
         TrackerSignature(
             name = "Singular Device Fingerprint",
             category = TrackerCategory.FINGERPRINTING,
@@ -353,7 +344,7 @@ object TrackerDatabase {
             website = "https://digitalelement.com"
         ),
 
-        // ── Profiling ─────────────────────────────────────────────────────────
+        // Profiling
         TrackerSignature(
             name = "OneSignal",
             category = TrackerCategory.PROFILING,
@@ -373,7 +364,7 @@ object TrackerDatabase {
             website = "https://clearbit.com"
         ),
 
-        // ── Location ──────────────────────────────────────────────────────────
+        // Location
         TrackerSignature(
             name = "HERE Maps",
             category = TrackerCategory.LOCATION,
@@ -393,7 +384,7 @@ object TrackerDatabase {
             website = "https://skyhooklocation.com"
         ),
 
-        // ── Social ────────────────────────────────────────────────────────────
+        // Social
         TrackerSignature(
             name = "Facebook Login / SDK",
             category = TrackerCategory.SOCIAL,

@@ -89,7 +89,10 @@ object PolicyUrlResolver {
             .firstOrNull { href ->
                 href.isNotBlank() && 
                 href.startsWith("http") && 
-                !href.contains("policies.google.com")
+                // Play Store luôn có 1 link "Privacy Policy" trỏ về Google ở cuối trang.
+                // Để tránh lấy nhầm link đó cho các app bên thứ 3, ta bỏ qua policies.google.com.
+                // Tuy nhiên, nếu chính app đó là của Google (bắt đầu bằng com.google.*) thì ta cho phép lấy.
+                (!href.contains("policies.google.com") || packageName.startsWith("com.google.") || packageName.startsWith("com.android."))
             }
 
         if (byText != null) {

@@ -1,5 +1,13 @@
 package com.example.mobileprivacyscanner
 
+import android.content.Context
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import com.google.gson.Gson
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,6 +50,94 @@ object PolicyFetcher {
         val url: String,
         val rawText: String
     )
+
+    // Fetch bằng Headless WebView (độ tương thích 100% với React/SPA và lách WAF)
+    suspend fun fetchWithWebView(context: Context, packageName: String, url: String): FetchResult? =
+        withContext(Dispatchers.Main) {
+            suspendCancellableCoroutine { continuation ->
+                try {
+                    val webView = WebView(context)
+                    webView.settings.javaScriptEnabled = true
+                    webView.settings.domStorageEnabled = true
+                    webView.settings.userAgentString = USER_AGENTS.random()
+
+                    var isResumed = false
+
+                    val timeoutRunnable = Runnable {
+                        if (!isResumed && continuation.isActive) {
+                            Log.w(TAG, "[$packageName] WebView timeout after 15s")
+                            isResumed = true
+                            continuation.resume(null)
+                            webView.destroy()
+                        }
+                    }
+                    val handler = android.os.Handler(android.os.Looper.getMainLooper())
+                    handler.postDelayed(timeoutRunnable, 15000)
+
+                    webView.webViewClient = object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            if (isResumed) return
+                            // Bơm JS lấy text thực tế trên màn hình
+                            view?.evaluateJavascript("(function() { return document.body.innerText; })();") { result ->
+                                if (isResumed) return@evaluateJavascript
+                                try {
+                                    // Parse chuỗi JSON trả về
+                                    val cleanText = if (result != null && result != "null") {
+                                        Gson().fromJson(result, String::class.java)
+                                    } else ""
+
+                                    val finalResult = if (cleanText.isNotBlank()) {
+                                        Log.d(TAG, "[$packageName] WebView extracted ${cleanText.length} chars")
+                                        FetchResult(packageName, url ?: "", cleanText.take(MAX_CONTENT_CHARS))
+                                    } else {
+                                        Log.w(TAG, "[$packageName] WebView extracted blank text")
+                                        null
+                                    }
+
+                                    if (continuation.isActive) {
+                                        isResumed = true
+                                        handler.removeCallbacks(timeoutRunnable)
+                                        continuation.resume(finalResult)
+                                    }
+                                } catch (e: Exception) {
+                                    Log.e(TAG, "[$packageName] Failed to parse JS result", e)
+                                    if (continuation.isActive && !isResumed) {
+                                        isResumed = true
+                                        handler.removeCallbacks(timeoutRunnable)
+                                        continuation.resume(null)
+                                    }
+                                } finally {
+                                    view?.destroy()
+                                }
+                            }
+                        }
+
+                        override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                            Log.w(TAG, "[$packageName] WebView error: ${error?.errorCode}")
+                            if (!isResumed && continuation.isActive) {
+                                isResumed = true
+                                handler.removeCallbacks(timeoutRunnable)
+                                continuation.resume(null)
+                                view?.destroy()
+                            }
+                        }
+                    }
+
+                    continuation.invokeOnCancellation {
+                        if (!isResumed) {
+                            handler.removeCallbacks(timeoutRunnable)
+                            webView.destroy()
+                        }
+                    }
+
+                    webView.loadUrl(url)
+
+                } catch (e: Exception) {
+                    Log.e(TAG, "[$packageName] Failed to init WebView", e)
+                    if (continuation.isActive) continuation.resume(null)
+                }
+            }
+        }
 
    // Pipeline fetch + extract text
     suspend fun fetch(packageName: String, url: String): FetchResult? =

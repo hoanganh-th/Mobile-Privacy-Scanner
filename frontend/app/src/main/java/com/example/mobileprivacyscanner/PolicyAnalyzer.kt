@@ -85,7 +85,10 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
             Log.d(TAG, "[$packageName] Policy URL: $policyUrl")
 
             // ── Bước 2: Fetch HTML + extract raw text ─────────────────────────
-            val fetchResult = PolicyFetcher.fetch(packageName, policyUrl)
+            // Ưu tiên dùng Headless WebView để lách WAF và render nội dung SPA (như Instagram)
+            val fetchResult = PolicyFetcher.fetchWithWebView(context, packageName, policyUrl)
+                ?: PolicyFetcher.fetch(packageName, policyUrl) // Fallback OkHttp nếu WebView lỗi
+
             if (fetchResult == null) {
                 Log.w(TAG, "[$packageName] Failed to fetch policy content")
                 return@withContext emptyResult(packageName, startTime)

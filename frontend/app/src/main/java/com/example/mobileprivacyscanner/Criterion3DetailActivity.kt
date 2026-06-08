@@ -53,24 +53,19 @@ class Criterion3DetailActivity : AppCompatActivity() {
         binding.criterion3Score.text = getString(R.string.score_of, c3.score, 40)
         binding.criterion3Explanation.text = c3.explanation
 
-        // Policy status banner
-        if (c3.policyAvailable) {
+        // Quản lý hiển thị Banner URL ở trên cùng
+        val url = c3.policyUrl
+        if (!url.isNullOrBlank()) {
             binding.policyFoundBanner.visibility = View.VISIBLE
             binding.policyNotFoundBanner.visibility = View.GONE
-            val url = c3.policyUrl
-            if (!url.isNullOrBlank()) {
-                binding.policyUrlButton.setOnClickListener {
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                    } catch (e: Exception) { /* ignore */ }
-                }
-            } else {
-                binding.policyUrlButton.visibility = View.GONE
+            binding.policyUrlButton.setOnClickListener {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (e: Exception) { /* ignore */ }
             }
         } else {
             binding.policyFoundBanner.visibility = View.GONE
             binding.policyNotFoundBanner.visibility = View.VISIBLE
-            binding.policyErrorText.text = c3.policyError ?: "Không tìm thấy chính sách bảo mật."
         }
 
         // Findings summary counts
@@ -85,17 +80,26 @@ class Criterion3DetailActivity : AppCompatActivity() {
         binding.mismatchedText.text = getString(R.string.mismatched_label, c3.mismatched)
 
         // Permission-Policy Consistency list:
-        // Show labels that are detected=true, OR labels that are not detected but still have
-        // permission findings or a consistency analysis result available.
-        val labelsForConsistency = c3.labels.filter { label ->
-            label.detected ||
-            label.permissionFindings.isNotEmpty() ||
-            !label.consistency.isNullOrBlank()
+        if (c3.policyAvailable) {
+            binding.consistencyErrorContainer.visibility = View.GONE
+            binding.consistencyLabelsRecyclerView.visibility = View.VISIBLE
+            
+            // Show labels that are detected=true, OR labels that are not detected but still have
+            // permission findings or a consistency analysis result available.
+            val labelsForConsistency = c3.labels.filter { label ->
+                label.detected ||
+                label.permissionFindings.isNotEmpty() ||
+                !label.consistency.isNullOrBlank()
+            }
+            val adapter = ConsistencyLabelAdapter()
+            binding.consistencyLabelsRecyclerView.layoutManager = LinearLayoutManager(this)
+            binding.consistencyLabelsRecyclerView.adapter = adapter
+            adapter.submitList(labelsForConsistency)
+        } else {
+            binding.consistencyLabelsRecyclerView.visibility = View.GONE
+            binding.consistencyErrorContainer.visibility = View.VISIBLE
+            binding.consistencyErrorText.text = c3.policyError ?: "Không có thông tin chi tiết."
         }
-        val adapter = ConsistencyLabelAdapter()
-        binding.consistencyLabelsRecyclerView.layoutManager = LinearLayoutManager(this)
-        binding.consistencyLabelsRecyclerView.adapter = adapter
-        adapter.submitList(labelsForConsistency)
     }
 
 }

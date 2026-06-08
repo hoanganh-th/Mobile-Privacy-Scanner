@@ -1,5 +1,7 @@
 package com.example.mobileprivacyscanner
 
+import kotlin.math.roundToInt
+
 /**
  * Enum mức độ rủi ro chung — dùng xuyên suốt Quick Analysis module.
  */
@@ -128,7 +130,13 @@ data class QuickAnalysisResult(
             tracker: TrackerQuickResult
         ): RiskLevel {
             val levels = listOf(policy.riskLevel, permission.riskLevel, tracker.riskLevel)
-            return levels.maxByOrNull { it.ordinal } ?: RiskLevel.SAFE
+            /** Trung bình ordinal của 3 tiêu chí, làm tròn về mức gần nhất.
+             *  Ví dụ: SAFE(0)+LOW(1)+HIGH(3) = 4/3 ≈ 1.3 → LOW
+             *          LOW(1)+MEDIUM(2)+HIGH(3) = 6/3 = 2.0 → MEDIUM
+             */
+            val avgOrdinal = levels.map { it.ordinal }.average().roundToInt()
+                .coerceIn(0, RiskLevel.entries.lastIndex)
+            return RiskLevel.entries[avgOrdinal]
         }
     }
 }

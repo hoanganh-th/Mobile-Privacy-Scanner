@@ -80,6 +80,7 @@
             </androidx.cardview.widget.CardView>
 
             <!-- Policy Status Banner -->
+            <!-- Policy Status Banner -->
             <LinearLayout
                 android:id="@+id/policyFoundBanner"
                 android:layout_width="match_parent"
@@ -127,14 +128,6 @@
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:textColor="@color/dangerous_badge" />
-                <TextView
-                    android:id="@+id/policyErrorText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:textColor="@color/dangerous_badge"
-                    android:layout_marginTop="4dp"
-                    tools:text="Không thể truy cập URL chính sách." />
             </LinearLayout>
 
             <!-- Findings Summary -->
@@ -255,6 +248,34 @@
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_consistency_label" />
+
+            <!-- Error container when analysis fails -->
+            <LinearLayout
+                android:id="@+id/consistencyErrorContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="20dp"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Không thể phân tích tính nhất quán"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/dangerous_badge"
+                    android:gravity="center" />
+                <TextView
+                    android:id="@+id/consistencyErrorText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="@color/dangerous_badge"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    tools:text="Chi tiết lỗi phân tích." />
+            </LinearLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

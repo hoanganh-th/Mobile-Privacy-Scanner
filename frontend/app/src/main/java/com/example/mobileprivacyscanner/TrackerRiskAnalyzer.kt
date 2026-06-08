@@ -2,42 +2,31 @@ package com.example.mobileprivacyscanner
 
 import android.util.Log
 
-/**
- * Phân tích rủi ro từ danh sách tracker đã phát hiện.
- *
- * Phân loại 4 nhóm theo màu sắc và mức rủi ro:
- *   🔴 CRITICAL : FINGERPRINTING                    → RiskLevel.HIGH (ưu tiên tuyệt đối)
- *   🟠 HIGH     : LOCATION, PROFILING               → RiskLevel.HIGH
- *   🟡 MEDIUM   : SOCIAL, ADVERTISING               → RiskLevel.MEDIUM
- *   🟢 LOW      : ANALYTICS, CRASH_REPORTING        → RiskLevel.LOW
- *   ⚫ UNKNOWN  : UNKNOWN                           → RiskLevel.LOW
- */
+// Phân tích tracker và đánh giá rủi ro dựa trên loại tracker được phát hiện.
 object TrackerRiskAnalyzer {
 
     private const val TAG = "TrackerRiskAnalyzer"
 
-    /** 🔴 Nhóm đỏ — critical: định danh thiết bị không cần consent */
+    // Nhóm đỏ — critical: FINGERPRINTING
     private val CRITICAL_CATEGORIES = setOf(
         TrackerCategory.FINGERPRINTING
     )
 
-    /** 🟠 Nhóm cam — high: xâm phạm vị trí / hồ sơ hành vi */
+    // Nhóm cam — high: LOCATION, PROFILING
     private val HIGH_CATEGORIES = setOf(
         TrackerCategory.LOCATION,
         TrackerCategory.PROFILING
     )
 
-    /** 🟡 Nhóm vàng — medium: theo dõi quảng cáo / mạng xã hội */
+    // Nhóm vàng — medium: SOCIAL, ADVERTISING
     private val MEDIUM_CATEGORIES = setOf(
         TrackerCategory.SOCIAL,
         TrackerCategory.ADVERTISING
     )
 
-    // 🟢 Nhóm xanh — low: ANALYTICS, CRASH_REPORTING, UNKNOWN
+    // Nhóm xanh — low: ANALYTICS, CRASH_REPORTING, UNKNOWN
 
-    /**
-     * Phân tích [TrackerScanResult] và trả về [TrackerQuickResult].
-     */
+
     fun analyze(scanResult: TrackerScanResult): TrackerQuickResult {
         val trackers = scanResult.trackers
 
