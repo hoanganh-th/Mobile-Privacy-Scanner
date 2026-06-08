@@ -23,12 +23,14 @@ enum class RiskLevel(val displayName: String) {
  * @param skipped         True nếu không tìm được policy URL hoặc model chưa init
  */
 data class PolicyQuickResult(
-    val predictedLabels: List<String>,
+    val predictedLabels: Map<String, String>,
     val confidence: Double,
     val policyUrl: String?,
     val riskLevel: RiskLevel,
     val analysisTimeMs: Long,
-    val skipped: Boolean = false
+    val skipped: Boolean = false,
+    val mismatchedPermissions: List<String> = emptyList(),
+    val isConsistent: Boolean = true
 ) {
     companion object {
         /** Labels nguy hiểm → góp phần tăng risk */
@@ -36,22 +38,27 @@ data class PolicyQuickResult(
 
         fun fromQuickPolicyAnalysis(
             result: QuickPolicyAnalysis,
-            policyUrl: String?
+            policyUrl: String?,
+            mismatchedPermissions: List<String> = emptyList()
         ): PolicyQuickResult {
+            val isConsistent = mismatchedPermissions.isEmpty()
+            
             val riskLevel = when {
+                !isConsistent -> RiskLevel.HIGH // Ứng dụng yêu cầu quyền nhưng không phát hiện nhãn
                 result.predictedLabels.isEmpty() -> RiskLevel.SAFE
-                result.predictedLabels.any { it in HIGH_RISK_LABELS } &&
-                    result.predictedLabels.size >= 2 -> RiskLevel.HIGH
-                result.predictedLabels.any { it in HIGH_RISK_LABELS } -> RiskLevel.MEDIUM
+                result.predictedLabels.keys.any { it in HIGH_RISK_LABELS } -> RiskLevel.MEDIUM // Nhất quán nhưng lấy dữ liệu nhạy cảm
                 else -> RiskLevel.LOW
             }
+            
             return PolicyQuickResult(
                 predictedLabels = result.predictedLabels,
                 confidence      = result.confidence,
                 policyUrl       = policyUrl,
                 riskLevel       = riskLevel,
                 analysisTimeMs  = result.analysisTime,
-                skipped         = result.predictedLabels.isEmpty() && result.confidence == 0.0
+                skipped         = result.predictedLabels.isEmpty() && result.confidence == 0.0,
+                mismatchedPermissions = mismatchedPermissions,
+                isConsistent    = isConsistent
             )
         }
     }

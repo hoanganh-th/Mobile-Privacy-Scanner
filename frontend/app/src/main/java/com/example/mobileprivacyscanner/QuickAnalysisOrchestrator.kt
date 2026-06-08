@@ -76,10 +76,14 @@ class QuickAnalysisOrchestrator(
                 )
                 // Lấy policyUrl từ PolicyUrlResolver (đã được cache trong PolicyAnalyzer)
                 val policyUrl = PolicyUrlResolver.resolve(packageName)
-                PolicyQuickResult.fromQuickPolicyAnalysis(raw, policyUrl)
+
+                // Phân tích tính nhất quán đơn giản (Quick Analysis)
+                val mismatchedPermissions = ConsistencyAnalyzer.analyze(permissions, raw.predictedLabels)
+
+                PolicyQuickResult.fromQuickPolicyAnalysis(raw, policyUrl, mismatchedPermissions)
             } catch (e: Exception) {
                 Log.e(TAG, "[$packageName] Policy analysis failed", e)
-                PolicyQuickResult(emptyList(), 0.0, null, RiskLevel.SAFE, 0L, skipped = true)
+                PolicyQuickResult(emptyMap(), 0.0, null, RiskLevel.SAFE, 0L, skipped = true, mismatchedPermissions = emptyList(), isConsistent = true)
             }
         }
 

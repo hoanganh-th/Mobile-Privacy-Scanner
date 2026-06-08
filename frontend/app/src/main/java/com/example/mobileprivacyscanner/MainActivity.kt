@@ -319,7 +319,7 @@ class MainAnalysisViewModel(application: android.app.Application) : AndroidViewM
                     policyAnalyzer.analyzePolicy(packageName, declaredPermissions, scanResult.trackers)
                 } else {
                     android.util.Log.w("MainAnalysisViewModel", "Policy analyzer not initialized, skipping quick analysis")
-                    QuickPolicyAnalysis(packageName, emptyList(), 0.0, 0L)
+                    QuickPolicyAnalysis(packageName, emptyMap(), 0.0, 0L)
                 }
                 
                 android.util.Log.d("MainAnalysisViewModel", "Quick policy analysis completed in ${quickPolicyAnalysis.analysisTime}ms")

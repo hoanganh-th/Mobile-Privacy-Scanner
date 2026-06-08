@@ -102,26 +102,60 @@ class QuickAnalysisActivity : AppCompatActivity() {
             binding.policyUrlText.setOnClickListener(null)
         }
 
-        // Labels chips
-        binding.policyLabelsChipGroup.removeAllViews()
+        // Labels and Evidence
+        binding.policyLabelsContainer.removeAllViews()
         if (policy.predictedLabels.isEmpty()) {
-            val chip = makeChip("Không xác định")
-            binding.policyLabelsChipGroup.addView(chip)
+            val tv = android.widget.TextView(this).apply {
+                text = "Không xác định hoặc Không thu thập"
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                textSize = 14f
+            }
+            binding.policyLabelsContainer.addView(tv)
         } else {
-            policy.predictedLabels.forEach { label ->
-                binding.policyLabelsChipGroup.addView(makeChip(label))
+            policy.predictedLabels.forEach { (label, evidence) ->
+                val itemLayout = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    setPadding(0, 0, 0, (12 * resources.displayMetrics.density).toInt())
+                }
+
+                val labelTv = android.widget.TextView(this).apply {
+                    text = "• ${label.uppercase()}"
+                    setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                    textSize = 14f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                }
+
+                val showEvidence = false // Đổi thành true nếu muốn bật lại hiển thị câu chứng minh
+
+                val evidenceTv = android.widget.TextView(this).apply {
+                    val evidenceText = if (evidence.isNotBlank()) "\"$evidence\"" else "Không có câu chứng minh cụ thể"
+                    text = evidenceText
+                    setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                    textSize = 13f
+                    setTypeface(null, android.graphics.Typeface.ITALIC)
+                    setPadding((16 * resources.displayMetrics.density).toInt(), (4 * resources.displayMetrics.density).toInt(), 0, 0)
+                    visibility = if (showEvidence) android.view.View.VISIBLE else android.view.View.GONE
+                }
+
+                itemLayout.addView(labelTv)
+                itemLayout.addView(evidenceTv)
+                binding.policyLabelsContainer.addView(itemLayout)
             }
         }
 
-        // Confidence
-        val confPercent = (policy.confidence * 100).toInt()
-        binding.policyConfidenceText.text = "$confPercent%"
-        binding.policyConfidenceBar.progress = confPercent
-
-        // Inference time
-        binding.policyInferenceTimeText.text =
-            if (policy.skipped) "Bỏ qua (model chưa init hoặc không tìm thấy policy)"
-            else "Inference: ${policy.analysisTimeMs}ms"
+        // Consistency Check
+        if (!policy.isConsistent && policy.mismatchedPermissions.isNotEmpty()) {
+            binding.consistencyLayout.visibility = View.VISIBLE
+            val permsString = policy.mismatchedPermissions.map { it.substringAfterLast(".") }.joinToString(", ")
+            binding.consistencyMessageText.text = "Cảnh báo: Ứng dụng yêu cầu quyền $permsString nhưng không đề cập đến nhóm quyền trong Chính sách bảo mật."
+            binding.consistencyMessageText.setTextColor(ContextCompat.getColor(this, R.color.risk_high))
+        } else if (policy.predictedLabels.isNotEmpty()) {
+            binding.consistencyLayout.visibility = View.VISIBLE
+            binding.consistencyMessageText.text = "Nhất quán với quyền ứng dụng."
+            binding.consistencyMessageText.setTextColor(ContextCompat.getColor(this, R.color.risk_low))
+        } else {
+            binding.consistencyLayout.visibility = View.GONE
+        }
     }
 
     // ── Permission section ────────────────────────────────────────────

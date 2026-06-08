@@ -112,7 +112,11 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
             Log.d(TAG, "[$packageName] Running inference on ${sentences.size} sentences in batches of $BATCH_SIZE")
 
             val maxLabelScores = mutableMapOf<String, Float>()
-            LABELS.forEach { maxLabelScores[it] = 0f }
+            val maxLabelEvidence = mutableMapOf<String, String>()
+            LABELS.forEach { 
+                maxLabelScores[it] = 0f 
+                maxLabelEvidence[it] = ""
+            }
 
             var validSentences = 0
             val maxSeqLength = 128
@@ -161,7 +165,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
                 tokenTypeTensor.close()
 
                 if (outputData != null) {
-                    updateMaxScores(outputData, maxLabelScores)
+                    updateMaxScores(outputData, maxLabelScores, maxLabelEvidence, batch)
                     validSentences += batchSize
                 }
             }
@@ -171,7 +175,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
             if (validSentences == 0) return@withContext emptyResult(packageName, startTime)
 
             // Lấy nhãn nếu max score của nhãn đó > threshold (bất kỳ câu nào vượt ngưỡng)
-            val (predictedLabels, confidence) = selectLabels(maxLabelScores)
+            val (predictedLabels, confidence) = selectLabels(maxLabelScores, maxLabelEvidence)
 
             Log.d(TAG, "[$packageName] Done in ${elapsed}ms — labels=$predictedLabels conf=%.2f".format(confidence))
             QuickPolicyAnalysis(
@@ -289,33 +293,41 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
     }
 
     /**
-     * Cập nhật xác suất cao nhất cho mỗi nhãn qua từng câu.
+     * Cập nhật xác suất cao nhất cho mỗi nhãn qua từng câu và lưu câu có xác suất cao nhất.
      * Model output là logits (chưa qua sigmoid).
      * Áp dụng sigmoid để chuẩn hoá về [0,1].
      */
-    private fun updateMaxScores(output: FloatArray, maxScores: MutableMap<String, Float>) {
+    private fun updateMaxScores(output: FloatArray, maxScores: MutableMap<String, Float>, maxEvidence: MutableMap<String, String>, batch: List<String>) {
         output.forEachIndexed { idx, value ->
+            val sentenceIdx = idx / LABELS.size
             val labelIdx = idx % LABELS.size
             // Sigmoid: chuyển logit → probability
             val prob = (1f / (1f + Math.exp(-value.toDouble()))).toFloat()
             if (prob > (maxScores[LABELS[labelIdx]] ?: 0f)) {
                 maxScores[LABELS[labelIdx]] = prob
+                maxEvidence[LABELS[labelIdx]] = if (sentenceIdx < batch.size) batch[sentenceIdx] else ""
             }
         }
     }
 
     /**
      * Chọn nhãn dựa trên max scores — threshold 0.5.
-     * Trả về (labels, max_confidence).
+     * Trả về (Map<label, evidence>, max_confidence).
      */
-    private fun selectLabels(maxScores: Map<String, Float>): Pair<List<String>, Double> {
-        val predicted = maxScores.filter { it.value > 0.5f }.keys.toList()
-        val maxConf = maxScores.values.maxOrNull()?.toDouble() ?: 0.0
+    private fun selectLabels(maxScores: Map<String, Float>, maxEvidence: Map<String, String>): Pair<Map<String, String>, Double> {
+        val predicted = mutableMapOf<String, String>()
+        var maxConf = 0.0
+        maxScores.forEach { (label, score) ->
+            if (score > 0.5f) {
+                predicted[label] = maxEvidence[label] ?: ""
+            }
+            if (score > maxConf) maxConf = score.toDouble()
+        }
         return Pair(predicted, maxConf)
     }
 
     private fun emptyResult(packageName: String, startTime: Long) =
-        QuickPolicyAnalysis(packageName, emptyList(), 0.0, System.currentTimeMillis() - startTime)
+        QuickPolicyAnalysis(packageName, emptyMap(), 0.0, System.currentTimeMillis() - startTime)
 
     fun release() = modelLoader.release()
 }
@@ -330,7 +342,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
  */
 data class QuickPolicyAnalysis(
     val packageName: String,
-    val predictedLabels: List<String>,
+    val predictedLabels: Map<String, String>,
     val confidence: Double,
     val analysisTime: Long
 )

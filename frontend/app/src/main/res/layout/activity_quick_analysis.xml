@@ -235,60 +235,39 @@
                             android:textColor="@color/text_secondary"
                             android:layout_marginBottom="8dp" />
 
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/policyLabelsChipGroup"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="12dp"
-                            app:chipSpacingHorizontal="4dp"
-                            app:chipSpacingVertical="4dp" />
-
-                        <!-- Confidence row -->
                         <LinearLayout
+                            android:id="@+id/policyLabelsContainer"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical">
+                            android:orientation="vertical"
+                            android:layout_marginBottom="12dp" />
 
+                        <!-- Consistency Check Result -->
+                        <LinearLayout
+                            android:id="@+id/consistencyLayout"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_marginBottom="12dp"
+                            android:visibility="gone">
+                            
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Độ tin cậy"
+                                android:text="Tính nhất quán:"
                                 android:textSize="13sp"
-                                android:textColor="@color/text_secondary" />
-
+                                android:textColor="@color/text_secondary"
+                                android:layout_marginBottom="4dp" />
+                                
                             <TextView
-                                android:id="@+id/policyConfidenceText"
-                                android:layout_width="wrap_content"
+                                android:id="@+id/consistencyMessageText"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:textSize="13sp"
                                 android:textStyle="bold"
-                                android:textColor="@color/text_primary"
-                                tools:text="72%" />
-
+                                android:textColor="@color/risk_high"
+                                tools:text="⚠️ Cảnh báo: Yêu cầu quyền CAMERA nhưng không đề cập trong Chính sách!" />
                         </LinearLayout>
-
-                        <ProgressBar
-                            android:id="@+id/policyConfidenceBar"
-                            style="?android:attr/progressBarStyleHorizontal"
-                            android:layout_width="match_parent"
-                            android:layout_height="6dp"
-                            android:layout_marginTop="6dp"
-                            android:max="100"
-                            android:progressTint="@color/accent_blue"
-                            android:progressBackgroundTint="@color/score_track"
-                            tools:progress="72" />
-
-                        <!-- Inference time -->
-                        <TextView
-                            android:id="@+id/policyInferenceTimeText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="11sp"
-                            android:textColor="@color/text_hint"
-                            android:layout_marginTop="8dp"
-                            tools:text="⚡ Inference: 340ms" />
 
                     </LinearLayout>
 
