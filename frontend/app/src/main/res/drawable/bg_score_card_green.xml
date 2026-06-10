@@ -6,5 +6,5 @@
         android:startColor="#16A34A"
         android:endColor="#22C55E"
         android:type="linear" />
-    <corners android:radius="16dp" />
+    <corners android:radius="12dp" />
 </shape>

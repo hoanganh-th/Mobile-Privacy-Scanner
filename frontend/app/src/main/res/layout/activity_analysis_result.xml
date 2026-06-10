@@ -25,37 +25,12 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Analyzing Progress -->
-    <LinearLayout
-        android:id="@+id/analyzingLayout"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:visibility="gone"
-        tools:visibility="gone">
-
-        <ProgressBar
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/analyzing"
-            android:textSize="16sp"
-            android:textColor="@color/text_secondary" />
-
-    </LinearLayout>
-
     <!-- Main Scrollable Content -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/contentScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone"
-        tools:visibility="visible">
+        android:visibility="visible">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -98,7 +73,7 @@
                                 android:id="@+id/appNameText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textSize="22sp"
+                                android:textSize="22dp"
                                 android:textStyle="bold"
                                 android:textColor="@color/white"
                                 tools:text="Zalo" />
@@ -107,7 +82,7 @@
                                 android:id="@+id/packageNameText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textSize="12sp"
+                                android:textSize="12dp"
                                 android:textColor="#CCffffff"
                                 android:fontFamily="monospace"
                                 android:layout_marginTop="2dp"
@@ -126,7 +101,7 @@
                             android:paddingBottom="6dp"
                             android:background="#33ffffff"
                             android:textColor="@color/white"
-                            android:textSize="13sp"
+                            android:textSize="13dp"
                             android:textStyle="bold"
                             tools:text="MEDIUM" />
 
@@ -150,7 +125,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/risk_score_label"
-                                android:textSize="12sp"
+                                android:textSize="12dp"
                                 android:textColor="#CCffffff"
                                 android:layout_marginBottom="4dp" />
 
@@ -164,7 +139,7 @@
                                     android:id="@+id/totalScoreText"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:textSize="56sp"
+                                    android:textSize="56dp"
                                     android:textStyle="bold"
                                     android:textColor="@color/white"
                                     android:lineSpacingMultiplier="0.85"
@@ -174,7 +149,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="/100"
-                                    android:textSize="20sp"
+                                    android:textSize="20dp"
                                     android:textColor="#CCffffff"
                                     android:paddingStart="4dp"
                                     android:paddingBottom="8dp" />
@@ -204,7 +179,7 @@
                         android:id="@+id/riskDescriptionText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="15sp"
+                        android:textSize="15dp"
                         android:textColor="@color/white"
                         android:textStyle="bold"
                         android:layout_marginTop="16dp"
@@ -215,7 +190,7 @@
                         android:id="@+id/overallExplanationText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="13sp"
+                        android:textSize="13dp"
                         android:textColor="#DDffffff"
                         android:lineSpacingMultiplier="1.4"
                         android:layout_marginTop="8dp"
@@ -230,7 +205,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Tiêu Chí Đánh Giá"
-                android:textSize="17sp"
+                android:textSize="17dp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:paddingStart="16dp"

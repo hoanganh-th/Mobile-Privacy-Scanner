@@ -24,44 +24,12 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Loading state -->
-    <LinearLayout
-        android:id="@+id/loadingLayout"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:visibility="visible">
-
-        <ProgressBar
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:layout_marginBottom="20dp" />
-
-        <TextView
-            android:id="@+id/loadingStepText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="15sp"
-            android:textColor="@color/text_secondary"
-            android:text="Đang khởi động phân tích…" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textSize="13sp"
-            android:textColor="@color/text_hint"
-            android:text="Không cần kết nối backend" />
-
-    </LinearLayout>
-
     <!-- Main content -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/contentScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone">
+        android:visibility="visible">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -101,7 +69,7 @@
                                 android:id="@+id/appNameText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textSize="22sp"
+                                android:textSize="22dp"
                                 android:textStyle="bold"
                                 android:textColor="@color/white"
                                 tools:text="Zalo" />
@@ -110,7 +78,7 @@
                                 android:id="@+id/packageNameText"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textSize="12sp"
+                                android:textSize="12dp"
                                 android:textColor="#CCffffff"
                                 android:fontFamily="monospace"
                                 android:layout_marginTop="2dp"
@@ -135,7 +103,7 @@
                                 android:paddingBottom="4dp"
                                 android:background="#33ffffff"
                                 android:textColor="@color/white"
-                                android:textSize="12sp"
+                                android:textSize="12dp"
                                 android:textStyle="bold"
                                 tools:text="TRUNG BÌNH" />
 
@@ -148,7 +116,7 @@
                         android:id="@+id/analysisTimeText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="12sp"
+                        android:textSize="12dp"
                         android:textColor="#CCffffff"
                         tools:text="Hoàn thành trong 2.3 giây • Phân tích trên thiết bị" />
 
@@ -178,7 +146,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Phân Tích Chính Sách"
-                        android:textSize="16sp"
+                        android:textSize="16dp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
 
@@ -190,7 +158,7 @@
                         android:paddingEnd="10dp"
                         android:paddingTop="3dp"
                         android:paddingBottom="3dp"
-                        android:textSize="12sp"
+                        android:textSize="12dp"
                         android:textStyle="bold"
                         tools:text="THẤP" />
 
@@ -215,7 +183,7 @@
                             android:id="@+id/policyUrlText"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textSize="12sp"
+                            android:textSize="12dp"
                             android:textColor="@color/accent_blue"
                             android:ellipsize="end"
                             android:maxLines="1"
@@ -231,7 +199,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Nhãn dự đoán:"
-                            android:textSize="13sp"
+                            android:textSize="13dp"
                             android:textColor="@color/text_secondary"
                             android:layout_marginBottom="8dp" />
 
@@ -255,7 +223,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:text="Tính nhất quán:"
-                                android:textSize="13sp"
+                                android:textSize="13dp"
                                 android:textColor="@color/text_secondary"
                                 android:layout_marginBottom="4dp" />
                                 
@@ -263,7 +231,7 @@
                                 android:id="@+id/consistencyMessageText"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textSize="13sp"
+                                android:textSize="13dp"
                                 android:textStyle="bold"
                                 android:textColor="@color/risk_high"
                                 tools:text="⚠️ Cảnh báo: Yêu cầu quyền CAMERA nhưng không đề cập trong Chính sách!" />
@@ -297,7 +265,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Phân Tích Quyền"
-                        android:textSize="16sp"
+                        android:textSize="16dp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
 
@@ -309,7 +277,7 @@
                         android:paddingEnd="10dp"
                         android:paddingTop="3dp"
                         android:paddingBottom="3dp"
-                        android:textSize="12sp"
+                        android:textSize="12dp"
                         android:textStyle="bold"
                         tools:text="TRUNG BÌNH" />
 
@@ -323,20 +291,26 @@
                     android:layout_marginBottom="12dp">
 
                     <!-- Total permissions -->
-                    <LinearLayout
+                    <androidx.cardview.widget.CardView
                         android:id="@+id/permissionsStatCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_stat_card"
-                        android:orientation="vertical"
-                        android:padding="16dp"
-                        android:gravity="center">
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="@color/card_bg">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp"
+                            android:gravity="center">
 
                         <TextView
                             android:id="@+id/totalPermissionCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="28sp"
+                            android:textSize="28dp"
                             android:textStyle="bold"
                             android:textColor="@color/text_primary"
                             tools:text="18" />
@@ -345,11 +319,12 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Tổng quyền"
-                            android:textSize="12sp"
+                            android:textSize="12dp"
                             android:textColor="@color/text_hint"
                             android:gravity="center" />
 
-                    </LinearLayout>
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
 
                 </LinearLayout>
 
@@ -358,7 +333,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Danh sách quyền:"
-                    android:textSize="15sp"
+                    android:textSize="15dp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary"
                     android:layout_marginBottom="8dp" />
@@ -404,7 +379,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Phân Tích Tracker"
-                        android:textSize="16sp"
+                        android:textSize="16dp"
                         android:textStyle="bold"
                         android:textColor="@color/text_primary" />
 
@@ -416,7 +391,7 @@
                         android:paddingEnd="10dp"
                         android:paddingTop="3dp"
                         android:paddingBottom="3dp"
-                        android:textSize="12sp"
+                        android:textSize="12dp"
                         android:textStyle="bold"
                         tools:text="CAO" />
 
@@ -429,20 +404,26 @@
                     android:orientation="horizontal"
                     android:layout_marginBottom="12dp">
 
-                    <LinearLayout
+                    <androidx.cardview.widget.CardView
                         android:id="@+id/totalTrackersStatCard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_stat_card"
-                        android:orientation="vertical"
-                        android:padding="16dp"
-                        android:gravity="center">
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp"
+                        app:cardBackgroundColor="@color/card_bg">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp"
+                            android:gravity="center">
 
                         <TextView
                             android:id="@+id/totalTrackerCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="28sp"
+                            android:textSize="28dp"
                             android:textStyle="bold"
                             android:textColor="@color/text_primary"
                             tools:text="5" />
@@ -451,11 +432,12 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Tổng tracker phát hiện"
-                            android:textSize="12sp"
+                            android:textSize="12dp"
                             android:textColor="@color/text_hint"
                             android:gravity="center" />
 
-                    </LinearLayout>
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
 
                 </LinearLayout>
 
@@ -467,7 +449,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Danh sách tracker:"
-                    android:textSize="15sp"
+                    android:textSize="15dp"
                     android:textStyle="bold"
                     android:textColor="@color/text_primary"
                     android:layout_marginBottom="12dp" />
@@ -478,19 +460,28 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Không phát hiện tracker nào"
-                    android:textSize="14sp"
+                    android:textSize="14dp"
                     android:textColor="@color/risk_low"
                     android:gravity="center"
                     android:padding="8dp"
                     android:visibility="gone" />
 
                 <!-- Trackers RecyclerView (same adapter as Criterion 1) -->
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/trackersRecyclerView"
+                <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"
-                    tools:listitem="@layout/item_tracker_analysis" />
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="2dp"
+                    app:cardBackgroundColor="@color/card_bg">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/trackersRecyclerView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        tools:listitem="@layout/item_tracker_analysis" />
+
+                </androidx.cardview.widget.CardView>
 
             </LinearLayout>
 

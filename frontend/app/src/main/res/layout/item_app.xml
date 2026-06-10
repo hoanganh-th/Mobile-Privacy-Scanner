@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    app:cardCornerRadius="8dp"
+    app:cardCornerRadius="12dp"
     app:cardElevation="4dp">
 
     <LinearLayout
@@ -36,7 +36,7 @@
                 android:id="@+id/appName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="16sp"
+                android:textSize="16dp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnBackground"
                 android:ellipsize="end"
@@ -48,7 +48,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textSize="12sp"
+                android:textSize="12dp"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:ellipsize="end"
                 android:maxLines="1" />
@@ -69,7 +69,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/analyze_button"
-                android:textSize="11sp"
+                android:textSize="11dp"
                 style="@style/Widget.Material3.Button.OutlinedButton" />
 
             <!-- Quick Analyze Button (on-device) -->
@@ -79,7 +79,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="Phân Tích Nhanh"
-                android:textSize="11sp"
+                android:textSize="11dp"
                 style="@style/Widget.Material3.Button.OutlinedButton" />
 
         </LinearLayout>

@@ -56,14 +56,14 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/criterion2_title"
-                            android:textSize="17sp"
+                            android:textSize="17dp"
                             android:textStyle="bold"
                             android:textColor="@color/text_primary" />
                         <TextView
                             android:id="@+id/criterion2Score"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="18sp"
+                            android:textSize="18dp"
                             android:textStyle="bold"
                             android:textColor="@color/accent_blue"
                             tools:text="18.5 / 30" />
@@ -72,7 +72,7 @@
                         android:id="@+id/criterion2Explanation"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="13sp"
+                        android:textSize="13dp"
                         android:textColor="@color/text_secondary"
                         android:lineSpacingMultiplier="1.4"
                         tools:text="Chi tiết phân tích độ nhạy cảm." />
@@ -84,7 +84,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sensitivity_stats_title"
-                android:textSize="15sp"
+                android:textSize="15dp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:layout_marginBottom="10dp" />
@@ -108,7 +108,7 @@
                         android:id="@+id/highCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="26sp"
+                        android:textSize="26dp"
                         android:textStyle="bold"
                         android:textColor="@color/sensitivity_high"
                         tools:text="2" />
@@ -116,7 +116,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sensitivity_high_label"
-                        android:textSize="11sp"
+                        android:textSize="11dp"
                         android:textColor="@color/sensitivity_high" />
                 </LinearLayout>
 
@@ -133,7 +133,7 @@
                         android:id="@+id/mediumCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="26sp"
+                        android:textSize="26dp"
                         android:textStyle="bold"
                         android:textColor="@color/sensitivity_medium"
                         tools:text="3" />
@@ -141,7 +141,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sensitivity_medium_label"
-                        android:textSize="11sp"
+                        android:textSize="11dp"
                         android:textColor="@color/sensitivity_medium" />
                 </LinearLayout>
 
@@ -157,7 +157,7 @@
                         android:id="@+id/lowCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textSize="26sp"
+                        android:textSize="26dp"
                         android:textStyle="bold"
                         android:textColor="@color/sensitivity_low"
                         tools:text="1" />
@@ -165,7 +165,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sensitivity_low_label"
-                        android:textSize="11sp"
+                        android:textSize="11dp"
                         android:textColor="@color/sensitivity_low" />
                 </LinearLayout>
 
@@ -178,7 +178,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/data_types_title"
-                android:textSize="15sp"
+                android:textSize="15dp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:layout_marginBottom="10dp" />
@@ -189,6 +189,20 @@
                 android:nestedScrollingEnabled="false"
                 android:layout_marginBottom="20dp"
                 tools:listitem="@layout/item_data_type" />
+
+            <TextView
+                android:id="@+id/noDataTypesTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ứng dụng không truy cập loại dữ liệu nào"
+                android:textSize="14dp"
+                android:textColor="@color/text_secondary"
+                android:textStyle="italic"
+                android:gravity="center"
+                android:paddingTop="8dp"
+                android:paddingBottom="24dp"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
 
         </LinearLayout>

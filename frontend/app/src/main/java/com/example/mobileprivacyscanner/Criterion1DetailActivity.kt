@@ -100,6 +100,10 @@ class Criterion1DetailActivity : AppCompatActivity() {
             count <= 5 -> ContextCompat.getColor(this, R.color.severity_low_bg)
             else -> ContextCompat.getColor(this, R.color.dangerous_badge_bg)
         }
-        layout.setBackgroundColor(backgroundColor)
+        if (layout is androidx.cardview.widget.CardView) {
+            layout.setCardBackgroundColor(backgroundColor)
+        } else {
+            layout.setBackgroundColor(backgroundColor)
+        }
     }
 }

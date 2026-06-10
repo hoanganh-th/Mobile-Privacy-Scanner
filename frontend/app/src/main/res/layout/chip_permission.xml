@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_badge_blue"
     android:textColor="@color/accent_blue"
-    android:textSize="10sp"
+    android:textSize="10dp"
     android:textStyle="bold"
     android:paddingStart="8dp"
     android:paddingEnd="8dp"

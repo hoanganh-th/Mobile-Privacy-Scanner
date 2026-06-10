@@ -113,7 +113,8 @@ class ConsistencyLabelAdapter :
             }
         } else if (item.analysisMode == "label_fallback" && item.policyStatus != "mentioned") {
             // For "mentioned" status, evidence is shown in the inline block below instead
-            holder.labelFallbackText.text = item.evidence.firstOrNull() ?: ""
+            val targetEvidence = if (item.policyStatus == "denied" && item.negatedEvidence.isNotEmpty()) item.negatedEvidence else item.evidence
+            holder.labelFallbackText.text = targetEvidence.firstOrNull() ?: ""
             holder.labelFallbackText.visibility = View.VISIBLE
         }
 
@@ -124,7 +125,7 @@ class ConsistencyLabelAdapter :
         if (item.policyStatus == "mentioned") {
             // Collect evidence: prefer label evidence, deduplicate
             val mentionedEvidence = (item.evidence +
-                item.permissionFindings.flatMap { it.evidence })
+                item.permissionFindings.flatMap { if (it.policyStatus == "denied" && it.negatedEvidence.isNotEmpty()) it.negatedEvidence else it.evidence })
                 .distinct()
                 .filter { it.isNotBlank() }
 
@@ -144,9 +145,9 @@ class ConsistencyLabelAdapter :
         // Evidence block (bottom) – only for non-"mentioned" statuses, deduplicated
         val allEvidence = if (item.policyStatus != "mentioned") {
             if (item.permissionFindings.isNotEmpty()) {
-                item.permissionFindings.flatMap { it.evidence }
+                item.permissionFindings.flatMap { if (it.policyStatus == "denied" && it.negatedEvidence.isNotEmpty()) it.negatedEvidence else it.evidence }
             } else {
-                item.evidence
+                if (item.policyStatus == "denied" && item.negatedEvidence.isNotEmpty()) item.negatedEvidence else item.evidence
             }.distinct().filter { it.isNotBlank() }
         } else {
             emptyList()

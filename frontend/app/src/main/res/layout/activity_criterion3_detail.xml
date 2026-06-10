@@ -56,14 +56,14 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/criterion3_title"
-                            android:textSize="17sp"
+                            android:textSize="17dp"
                             android:textStyle="bold"
                             android:textColor="@color/text_primary" />
                         <TextView
                             android:id="@+id/criterion3Score"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="18sp"
+                            android:textSize="18dp"
                             android:textStyle="bold"
                             android:textColor="@color/accent_blue"
                             tools:text="10.0 / 40" />
@@ -72,7 +72,7 @@
                         android:id="@+id/criterion3Explanation"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="13sp"
+                        android:textSize="13dp"
                         android:textColor="@color/text_secondary"
                         android:lineSpacingMultiplier="1.4"
                         tools:text="Đánh giá chi tiết sự nhất quán giữa chính sách bảo mật và mã nguồn." />
@@ -96,7 +96,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/policy_found"
-                    android:textSize="14sp"
+                    android:textSize="14dp"
                     android:textStyle="bold"
                     android:textColor="@color/safe_badge" />
                 <TextView
@@ -104,7 +104,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/view_privacy_policy"
-                    android:textSize="12sp"
+                    android:textSize="12dp"
                     android:textColor="@color/accent_blue"
                     android:textStyle="bold"
                     android:background="?attr/selectableItemBackground"
@@ -125,7 +125,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/policy_not_found"
-                    android:textSize="14sp"
+                    android:textSize="14dp"
                     android:textStyle="bold"
                     android:textColor="@color/dangerous_badge" />
             </LinearLayout>
@@ -137,7 +137,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/findings_title"
-                android:textSize="15sp"
+                android:textSize="15dp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:layout_marginBottom="10dp" />
@@ -155,10 +155,10 @@
                     android:layout_marginEnd="4dp" android:gravity="center">
                     <TextView android:id="@+id/highFindings"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:textSize="22sp" android:textStyle="bold"
+                        android:textSize="22dp" android:textStyle="bold"
                         android:textColor="@color/severity_high" tools:text="0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/high_findings_label" android:textSize="10sp"
+                        android:text="@string/high_findings_label" android:textSize="10dp"
                         android:textColor="@color/severity_high" android:gravity="center" />
                 </LinearLayout>
 
@@ -169,10 +169,10 @@
                     android:layout_marginEnd="4dp" android:gravity="center">
                     <TextView android:id="@+id/mediumFindings"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:textSize="22sp" android:textStyle="bold"
+                        android:textSize="22dp" android:textStyle="bold"
                         android:textColor="@color/severity_medium" tools:text="1" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/medium_findings_label" android:textSize="10sp"
+                        android:text="@string/medium_findings_label" android:textSize="10dp"
                         android:textColor="@color/severity_medium" android:gravity="center" />
                 </LinearLayout>
 
@@ -183,10 +183,10 @@
                     android:layout_marginEnd="4dp" android:gravity="center">
                     <TextView android:id="@+id/lowFindings"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:textSize="22sp" android:textStyle="bold"
+                        android:textSize="22dp" android:textStyle="bold"
                         android:textColor="@color/severity_low" tools:text="0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/low_findings_label" android:textSize="10sp"
+                        android:text="@string/low_findings_label" android:textSize="10dp"
                         android:textColor="@color/severity_low" android:gravity="center" />
                 </LinearLayout>
 
@@ -197,10 +197,10 @@
                     android:gravity="center">
                     <TextView android:id="@+id/noneFindings"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:textSize="22sp" android:textStyle="bold"
+                        android:textSize="22dp" android:textStyle="bold"
                         android:textColor="@color/severity_none" tools:text="5" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/none_findings_label" android:textSize="10sp"
+                        android:text="@string/none_findings_label" android:textSize="10dp"
                         android:textColor="@color/severity_none" android:gravity="center" />
                 </LinearLayout>
             </LinearLayout>
@@ -214,17 +214,17 @@
                 <TextView android:id="@+id/matchedText"
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textSize="12sp" android:textColor="@color/severity_none"
+                    android:textSize="12dp" android:textColor="@color/severity_none"
                     android:gravity="center" tools:text="Khớp: 5" />
                 <TextView android:id="@+id/partialText"
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textSize="12sp" android:textColor="@color/severity_low"
+                    android:textSize="12dp" android:textColor="@color/severity_low"
                     android:gravity="center" tools:text="Khớp một phần: 0" />
                 <TextView android:id="@+id/mismatchedText"
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textSize="12sp" android:textColor="@color/severity_high"
+                    android:textSize="12dp" android:textColor="@color/severity_high"
                     android:gravity="center" tools:text="Không khớp: 1" />
             </LinearLayout>
 
@@ -237,7 +237,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/consistency_labels_title"
-                android:textSize="15sp"
+                android:textSize="15dp"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
                 android:layout_marginBottom="10dp" />
@@ -262,7 +262,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Không thể phân tích tính nhất quán"
-                    android:textSize="14sp"
+                    android:textSize="14dp"
                     android:textStyle="bold"
                     android:textColor="@color/dangerous_badge"
                     android:gravity="center" />
@@ -270,7 +270,7 @@
                     android:id="@+id/consistencyErrorText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp"
+                    android:textSize="12dp"
                     android:textColor="@color/dangerous_badge"
                     android:layout_marginTop="8dp"
                     android:gravity="center"

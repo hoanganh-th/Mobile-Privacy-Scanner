@@ -56,6 +56,14 @@ class Criterion2DetailActivity : AppCompatActivity() {
         val dataTypeAdapter = DataTypeAdapter()
         binding.dataTypesRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.dataTypesRecyclerView.adapter = dataTypeAdapter
-        dataTypeAdapter.submitList(c2.aggregatedDataTypes)
+        
+        if (c2.aggregatedDataTypes.isEmpty()) {
+            binding.dataTypesRecyclerView.visibility = android.view.View.GONE
+            binding.noDataTypesTextView.visibility = android.view.View.VISIBLE
+        } else {
+            binding.dataTypesRecyclerView.visibility = android.view.View.VISIBLE
+            binding.noDataTypesTextView.visibility = android.view.View.GONE
+            dataTypeAdapter.submitList(c2.aggregatedDataTypes)
+        }
     }
 }
