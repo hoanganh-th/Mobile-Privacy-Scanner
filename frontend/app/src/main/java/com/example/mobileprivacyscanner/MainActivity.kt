@@ -19,6 +19,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.mobileprivacyscanner.databinding.ActivityMainBinding
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /**
@@ -147,6 +149,10 @@ class MainActivity : AppCompatActivity() {
                 View.GONE
             }
         }
+        
+        analysisViewModel.isAnalyzing.observe(this) { isAnalyzing ->
+            binding.analysisLoadingLayout.visibility = if (isAnalyzing) View.VISIBLE else View.GONE
+        }
     }
 
     /**
@@ -232,6 +238,9 @@ class MainAnalysisViewModel(application: android.app.Application) : AndroidViewM
     private val _quickAnalysisResult = MutableLiveData<QuickAnalysisResult?>()
     val quickAnalysisResult: LiveData<QuickAnalysisResult?> = _quickAnalysisResult
 
+    private val _isAnalyzing = MutableLiveData<Boolean>()
+    val isAnalyzing: LiveData<Boolean> = _isAnalyzing
+
     private var policyAnalyzerInitialized = false
 
     init {
@@ -254,6 +263,7 @@ class MainAnalysisViewModel(application: android.app.Application) : AndroidViewM
      * Kết quả được post vào [quickAnalysisResult] LiveData.
      */
     fun quickAnalyzeApp(packageName: String) {
+        _isAnalyzing.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val appInfo = packageManager.getApplicationInfo(
@@ -269,6 +279,8 @@ class MainAnalysisViewModel(application: android.app.Application) : AndroidViewM
                 _quickAnalysisResult.postValue(result)
             } catch (e: Exception) {
                 android.util.Log.e("MainAnalysisViewModel", "Quick analysis failed", e)
+            } finally {
+                _isAnalyzing.postValue(false)
             }
         }
     }
@@ -277,6 +289,7 @@ class MainAnalysisViewModel(application: android.app.Application) : AndroidViewM
      * Deep Analysis — gửi payload lên backend để phân tích đầy đủ.
      */
     fun analyzeApp(packageName: String) {
+        _isAnalyzing.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 // Load app info
@@ -310,47 +323,34 @@ class MainAnalysisViewModel(application: android.app.Application) : AndroidViewM
                     permissions = declaredPermissions
                 )
 
-                // Scan trackers
-                val scanResult = trackerAnalyzer.scanPackage(packageName)
-
-                // Quick policy analysis using ONNX model (if initialized)
-                val quickPolicyAnalysis = if (policyAnalyzerInitialized) {
-                    android.util.Log.d("MainAnalysisViewModel", "Running quick policy analysis...")
-                    policyAnalyzer.analyzePolicy(packageName, declaredPermissions, scanResult.trackers)
-                } else {
-                    android.util.Log.w("MainAnalysisViewModel", "Policy analyzer not initialized, skipping quick analysis")
-                    QuickPolicyAnalysis(packageName, emptyMap(), 0.0, 0L)
+                // Scan trackers và build permission details SONG SONG (độc lập nhau)
+                val t0 = System.currentTimeMillis()
+                val (scanResult, permissionDetails) = kotlinx.coroutines.coroutineScope {
+                    val trackerDeferred = async {
+                        trackerAnalyzer.scanPackage(packageName)
+                    }
+                    val permissionDeferred = async {
+                        appData.permissions.map { perm ->
+                            val isDangerous = PermissionRiskAnalyzer.isDangerous(perm, packageManager)
+                            PermissionDetail(name = perm, isDangerous = isDangerous)
+                        }
+                    }
+                    Pair(trackerDeferred.await(), permissionDeferred.await())
                 }
-                
-                android.util.Log.d("MainAnalysisViewModel", "Quick policy analysis completed in ${quickPolicyAnalysis.analysisTime}ms")
-                android.util.Log.d("MainAnalysisViewModel", "Predicted labels: ${quickPolicyAnalysis.predictedLabels}")
+                android.util.Log.d("MainAnalysisViewModel", "Tracker + Permission scan: ${System.currentTimeMillis() - t0}ms")
 
-                // Build permission details
-                val permissionDetails = appData.permissions.map { perm ->
-                    val isDangerous = PermissionRiskAnalyzer.isDangerous(perm, packageManager)
-                    PermissionDetail(name = perm, isDangerous = isDangerous)
-                }
-
-                // Send to backend
+                // Send to backend — Backend tự fetch + phân tích policy, frontend không cần làm điều đó
                 if (!scanResult.hasFailed) {
+                    val tBuild = System.currentTimeMillis()
                     val payload = PayloadBuilder.build(
                         appInfo = appData,
                         permissionDetails = permissionDetails,
                         trackerResult = scanResult,
                         packageManager = packageManager
                     )
+                    android.util.Log.d("MainAnalysisViewModel", "Payload built: ${System.currentTimeMillis() - tBuild}ms")
 
-                    val jsonPayload = ApiService.toJson(payload)
-                    android.util.Log.d("MainAnalysisViewModel", "Sending payload: $jsonPayload")
-
-                    // Save payload to cache
-                    try {
-                        val file = java.io.File(getApplication<android.app.Application>().cacheDir, "payload_${appData.packageName}.json")
-                        file.writeText(jsonPayload)
-                        android.util.Log.d("MainAnalysisViewModel", "Saved payload to: ${file.absolutePath}")
-                    } catch (e: Exception) {
-                        android.util.Log.e("MainAnalysisViewModel", "Error saving payload", e)
-                    }
+                    android.util.Log.d("MainAnalysisViewModel", "Sending payload to backend...")
 
                     // Send to API
                     val apiResult = ApiService.sendScanPayload(payload)
@@ -383,6 +383,8 @@ class MainAnalysisViewModel(application: android.app.Application) : AndroidViewM
                 }
             } catch (e: Exception) {
                 android.util.Log.e("MainAnalysisViewModel", "Analysis failed", e)
+            } finally {
+                _isAnalyzing.postValue(false)
             }
         }
     }

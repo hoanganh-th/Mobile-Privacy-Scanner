@@ -49,9 +49,6 @@ class QuickAnalysisActivity : AppCompatActivity() {
     // ──────────────────────────────────────────────────────────────────────────
 
     private fun showContent(result: QuickAnalysisResult) {
-        binding.loadingLayout.visibility = View.GONE
-        binding.contentScrollView.visibility = View.VISIBLE
-
         renderHeader(result)
         renderPolicySection(result.policyResult)
         renderPermissionSection(result.permissionResult)
@@ -106,7 +103,11 @@ class QuickAnalysisActivity : AppCompatActivity() {
         binding.policyLabelsContainer.removeAllViews()
         if (policy.predictedLabels.isEmpty()) {
             val tv = android.widget.TextView(this).apply {
-                text = "Không xác định hoặc Không thu thập"
+                text = if (policy.skipped) {
+                    "Không xác định (Không thể tải hoặc lỗi phân tích chính sách)"
+                } else {
+                    "Không phát hiện thu thập dữ liệu nhạy cảm"
+                }
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 textSize = 14f
             }
@@ -239,6 +240,10 @@ class QuickAnalysisActivity : AppCompatActivity() {
             count <= 5  -> ContextCompat.getColor(this, R.color.severity_low_bg)
             else        -> ContextCompat.getColor(this, R.color.dangerous_badge_bg)
         }
-        layout.setBackgroundColor(backgroundColor)
+        if (layout is androidx.cardview.widget.CardView) {
+            layout.setCardBackgroundColor(backgroundColor)
+        } else {
+            layout.setBackgroundColor(backgroundColor)
+        }
     }
 }

@@ -56,9 +56,6 @@ class AnalysisResultActivity : AppCompatActivity() {
     }
 
     private fun showContent(report: ScanReport) {
-        binding.analyzingLayout.visibility = View.GONE
-        binding.contentScrollView.visibility = View.VISIBLE
-
         val display = report.display
         val score = report.score
 
