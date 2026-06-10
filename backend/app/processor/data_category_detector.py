@@ -52,6 +52,8 @@ def load_keyword_map(path: Path) -> dict:
     return {k: v for k, v in raw.items() if not k.startswith("_")}
 
 # Hàm kiểm tra negation bằng substring window
+import re
+
 def is_negated(text: str, keyword: str) -> bool:
     idx = text.find(keyword)
     if idx < 0:
@@ -62,7 +64,8 @@ def is_negated(text: str, keyword: str) -> bool:
     window = text[window_start:idx]
 
     for cue in NEGATION_CUES:
-        if cue in window:
+        pattern = r'\b' + re.escape(cue) + r'\b'
+        if re.search(pattern, window):
             return True
 
     return False

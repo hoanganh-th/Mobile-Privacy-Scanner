@@ -68,7 +68,7 @@ CRITERION_DEFINITIONS: Dict[str, str] = {
 }
 
 RISK_DESCRIPTIONS: Dict[str, str] = {
-    "Low":    "Ứng dụng này có mức rủi ro thấp, uyền truy cập và dữ liệu thu thập ở mức hợp lý.",
+    "Low":    "Ứng dụng này có mức rủi ro thấp, quyền truy cập và dữ liệu thu thập ở mức hợp lý.",
     "Medium": "Ứng dụng có một số điểm cần lưu ý về quyền riêng tư, nên xem xét thêm các tiêu chí chi tiết.",
     "High":   "Ứng dụng có mức rủi ro cao về quyền riêng tư, có thể thiếu minh bạch hoặc thu thập dữ liệu quá mức.",
 }
@@ -179,10 +179,17 @@ def build_c3_summary(policy_available: bool, high: int, medium: int, low: int) -
 
 
 def build_c1_explanation(total: int, dangerous: int, risky_count: int, categories: Set[str]) -> str:
-    lines = [
-        f"Ứng dụng yêu cầu {total} quyền, trong đó {dangerous} là quyền nguy hiểm "
-        "(Dangerous Permission) — loại quyền có thể ảnh hưởng trực tiếp đến quyền riêng tư."
-    ]
+    lines = []
+    if dangerous > 0:
+        lines.append(
+            f"Ứng dụng yêu cầu {total} quyền, trong đó {dangerous} là quyền nguy hiểm "
+            "(Dangerous Permission) — loại quyền có thể ảnh hưởng trực tiếp đến quyền riêng tư."
+        )
+    else:
+        lines.append(
+            f"Ứng dụng yêu cầu {total} quyền và hoàn toàn không yêu cầu quyền nguy hiểm (Dangerous Permission) nào, "
+            "cho thấy rủi ro rất thấp về mặt hệ thống phân quyền."
+        )
     if risky_count > 0:
         cat_list = ", ".join(sorted(categories))
         lines.append(
@@ -195,6 +202,9 @@ def build_c1_explanation(total: int, dangerous: int, risky_count: int, categorie
 
 
 def build_c2_explanation(total_types: int, dangerous: int, high_types: List[str], medium_types: List[str]) -> str:
+    if total_types == 0:
+        return "Ứng dụng không truy cập vào bất kỳ loại dữ liệu nhạy cảm nào, cho thấy mức độ an toàn cao đối với thông tin cá nhân của người dùng."
+
     lines = [f"Ứng dụng truy cập {total_types} loại dữ liệu thông qua {dangerous} quyền nguy hiểm."]
     if high_types:
         lines.append(f"Dữ liệu nhạy cảm cao: {', '.join(high_types)}.")
@@ -210,11 +220,11 @@ def build_c3_explanation(policy_available: bool, total_labels: int, high: int, m
         return "Không tìm thấy chính sách bảo mật. Không thể đánh giá tính nhất quán giữa policy và quyền thực tế."
     lines = [f"Đã phân tích {total_labels} nhóm dữ liệu từ chính sách bảo mật."]
     if high > 0:
-        lines.append(f"Phát hiện {high} vi phạm nghiêm trọng (Severity HIGH): chính sách phủ nhận thu thập nhưng ứng dụng lại yêu cầu quyền tương ứng.")
+        lines.append(f"Phát hiện {high} vi phạm nghiêm trọng: chính sách phủ nhận thu thập nhưng ứng dụng lại yêu cầu quyền tương ứng.")
     if medium > 0:
-        lines.append(f"Phát hiện {medium} trường hợp thiếu minh bạch (Severity MEDIUM): quyền được yêu cầu không được đề cập trong chính sách.")
+        lines.append(f"Phát hiện {medium} trường hợp thiếu minh bạch: quyền được yêu cầu không được đề cập trong chính sách.")
     if low > 0:
-        lines.append(f"Phát hiện {low} trường hợp khai báo mơ hồ (Severity LOW).")
+        lines.append(f"Phát hiện {low} trường hợp khai báo mơ hồ.")
     if high == 0 and medium == 0 and low == 0:
         lines.append("Chính sách bảo mật nhất quán với tất cả quyền ứng dụng yêu cầu.")
     return " ".join(lines)

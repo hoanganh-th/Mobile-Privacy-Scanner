@@ -50,7 +50,8 @@
           "rough location",
           "broad location",
           "zip code",
-          "postal code"
+          "postal code",
+          "location"
         ]
       },
       {
