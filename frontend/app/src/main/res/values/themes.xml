@@ -1,8 +1,13 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.MobilePrivacyScanner" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">#262152</item>
+        <item name="colorPrimaryDark">#1A1638</item>
+        <item name="colorPrimaryVariant">#3D3880</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#262152</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_bg</item>
     </style>
 
     <style name="Theme.MobilePrivacyScanner" parent="Base.Theme.MobilePrivacyScanner" />

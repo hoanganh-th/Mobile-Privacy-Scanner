@@ -103,11 +103,7 @@ class QuickAnalysisActivity : AppCompatActivity() {
         binding.policyLabelsContainer.removeAllViews()
         if (policy.predictedLabels.isEmpty()) {
             val tv = android.widget.TextView(this).apply {
-                text = if (policy.skipped) {
-                    "Không xác định (Không thể tải hoặc lỗi phân tích chính sách)"
-                } else {
-                    "Không phát hiện thu thập dữ liệu nhạy cảm"
-                }
+                text = "Không xác định hoặc Không thu thập"
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 textSize = 14f
             }

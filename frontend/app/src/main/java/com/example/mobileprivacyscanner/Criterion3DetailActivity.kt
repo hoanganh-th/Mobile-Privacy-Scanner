@@ -25,6 +25,7 @@ import com.example.mobileprivacyscanner.databinding.ActivityCriterion3DetailBind
 class Criterion3DetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityCriterion3DetailBinding
+    private var appPackageName: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +46,7 @@ class Criterion3DetailActivity : AppCompatActivity() {
             finish(); return
         }
 
+        appPackageName = report.packageName
         bindData(report.display.criterion3)
     }
 
@@ -91,7 +93,7 @@ class Criterion3DetailActivity : AppCompatActivity() {
                 label.permissionFindings.isNotEmpty() ||
                 !label.consistency.isNullOrBlank()
             }
-            val adapter = ConsistencyLabelAdapter()
+            val adapter = ConsistencyLabelAdapter(appPackageName)
             binding.consistencyLabelsRecyclerView.layoutManager = LinearLayoutManager(this)
             binding.consistencyLabelsRecyclerView.adapter = adapter
             adapter.submitList(labelsForConsistency)

@@ -55,18 +55,13 @@ class OnnxModelLoader(private val context: Context) {
                 return null
             }
 
-            // Create ORT session — CPU-only (không dùng NNAPI)
-            // Lý do: TinyBERT/BERT có nhiều ops không được NNAPI hỗ trợ (LayerNorm, attention ops…)
-            // → NNAPI phải tách graph, copy data giữa NPU↔CPU hàng trăm lần/câu → CHẬM HƠN CPU thuần
+            // Create ORT session
             val env = ortEnvironment ?: return null
             val sessionOptions = OrtSession.SessionOptions()
-            // Dùng tối đa 4 thread cho phép tính nội bộ của từng op
             sessionOptions.setIntraOpNumThreads(4)
-            // Tối ưu memory allocation
-            sessionOptions.setMemoryPatternOptimization(true)
 
             ortSession = env.createSession(modelFile.absolutePath, sessionOptions)
-            android.util.Log.d(TAG, "Model loaded: $modelFileName (CPU, 4 threads)")
+            android.util.Log.d(TAG, "Model loaded successfully: $modelFileName")
             ortSession
         } catch (e: Exception) {
             android.util.Log.e(TAG, "Failed to load model: $modelFileName", e)

@@ -80,7 +80,6 @@
             </androidx.cardview.widget.CardView>
 
             <!-- Policy Status Banner -->
-            <!-- Policy Status Banner -->
             <LinearLayout
                 android:id="@+id/policyFoundBanner"
                 android:layout_width="match_parent"

@@ -83,4 +83,19 @@
     <!-- ── Criteria Summary Card ──────────────────────────────────────────── -->
     <string name="max_score_format">/ %d</string>
     <string name="percent_of_max_format">%d%% of max</string>
+
+    <!-- ── Evidence Feedback (Like / Dislike) ────────────────────────────── -->
+    <string name="feedback_label">Đánh giá:</string>
+    <string name="feedback_like">Đồng ý</string>
+    <string name="feedback_dislike">Không đồng ý</string>
+    <string name="feedback_liked_toast">Đã đánh dấu bằng chứng là phù hợp ✓</string>
+    <string name="feedback_disliked_toast">Đã ghi nhận phản hồi ✓</string>
+    <string name="feedback_dislike_dialog_title">Lý do không đồng ý</string>
+    <string name="feedback_dislike_hint">Nhập lý do (bắt buộc)…</string>
+    <string name="feedback_dislike_submit">Gửi</string>
+    <string name="feedback_dislike_cancel">Huỷ</string>
+    <string name="feedback_dislike_error">Vui lòng nhập lý do trước khi gửi.</string>
+    <string name="feedback_dislike_reason_prefix">⚠ Lý do: %s</string>
+    <string name="feedback_csv_exported">Đã xuất phản hồi ra file: %s</string>
+
 </resources>

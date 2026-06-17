@@ -12,9 +12,9 @@ from google_play_scraper.exceptions import NotFoundError
 logger = logging.getLogger(__name__)
 
 USER_AGENTS = [
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4)",
+    "Mozilla/5.0 (X11; Linux x86_64)",
 ]
 
 # 1. Get policy URL
@@ -44,8 +44,6 @@ async def fetch_html(url: str, retries: int = 3) -> str | None:
                 try:
                     headers = {
                         "User-Agent": random.choice(USER_AGENTS),
-                        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                        "Accept-Language": "en-US,en;q=0.5",
                     }
                     r = await client.get(current_url, headers=headers)
                     r.raise_for_status()

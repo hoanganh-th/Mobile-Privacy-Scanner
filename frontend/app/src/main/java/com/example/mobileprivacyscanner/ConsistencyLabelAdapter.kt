@@ -1,10 +1,14 @@
 package com.example.mobileprivacyscanner
 
+import android.app.AlertDialog
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -14,9 +18,15 @@ import androidx.recyclerview.widget.RecyclerView
  * Adapter for consistency label cards in Criterion 3 detail screen.
  * Only shows labels where detected = true (Permission-Policy Consistency section).
  * Renders both permission_level and label_fallback analysis modes.
+ *
+ * Mỗi bằng chứng từ chính sách được render bằng item_evidence_with_feedback.xml
+ * cho phép người dùng like/dislike từng câu. Dislike bắt buộc nhập lý do;
+ * hệ thống ghi lại vào file CSV qua EvidenceFeedbackManager.
  */
-class ConsistencyLabelAdapter :
-    ListAdapter<ConsistencyLabel, ConsistencyLabelAdapter.VH>(DIFF) {
+class ConsistencyLabelAdapter(
+    /** Package name của ứng dụng đang phân tích (dùng để ghi CSV) */
+    private val appPackageName: String = ""
+) : ListAdapter<ConsistencyLabel, ConsistencyLabelAdapter.VH>(DIFF) {
 
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<ConsistencyLabel>() {
@@ -134,9 +144,9 @@ class ConsistencyLabelAdapter :
                 val inflater = LayoutInflater.from(ctx)
                 for (ev in mentionedEvidence) {
                     val evView = inflater.inflate(
-                        R.layout.item_evidence_quote, holder.inlineEvidenceList, false
-                    ) as TextView
-                    evView.text = "\"$ev\""
+                        R.layout.item_evidence_with_feedback, holder.inlineEvidenceList, false
+                    )
+                    bindEvidenceCard(ctx, evView, item.labelKey, ev)
                     holder.inlineEvidenceList.addView(evView)
                 }
             }
@@ -158,12 +168,175 @@ class ConsistencyLabelAdapter :
             holder.evidenceList.removeAllViews()
             val inflater = LayoutInflater.from(ctx)
             for (ev in allEvidence) {
-                val evView = inflater.inflate(R.layout.item_evidence_quote, holder.evidenceList, false) as TextView
-                evView.text = "\"$ev\""
+                val evView = inflater.inflate(R.layout.item_evidence_with_feedback, holder.evidenceList, false)
+                bindEvidenceCard(ctx, evView, item.labelKey, ev)
                 holder.evidenceList.addView(evView)
             }
         } else {
             holder.evidenceContainer.visibility = View.GONE
+        }
+    }
+
+    // ─── Evidence card with Like/Dislike ────────────────────────────────────
+
+    /**
+     * Gắn nội dung và logic like/dislike cho một evidence card view.
+     *
+     * @param ctx        Context của RecyclerView
+     * @param view       Root view inflate từ item_evidence_with_feedback.xml
+     * @param labelKey   Key của label (dùng làm ID để tra cứu trạng thái)
+     * @param evidenceText Câu bằng chứng
+     */
+    private fun bindEvidenceCard(
+        ctx: Context,
+        view: View,
+        labelKey: String,
+        evidenceText: String
+    ) {
+        val tvText = view.findViewById<TextView>(R.id.evidenceText)
+        val feedbackRow = view.findViewById<LinearLayout>(R.id.feedbackRow)
+        val btnLike = view.findViewById<LinearLayout>(R.id.btnLike)
+        val btnDislike = view.findViewById<LinearLayout>(R.id.btnDislike)
+        val tvReason = view.findViewById<TextView>(R.id.dislikeReasonText)
+
+        tvText.text = "\"$evidenceText\""
+
+        // ── FEEDBACK_ENABLED = false → ẩn toàn bộ UI đánh giá ───────────────
+        // Để TẮT: đổi EvidenceFeedbackManager.FEEDBACK_ENABLED = false → rebuild
+        if (!EvidenceFeedbackManager.FEEDBACK_ENABLED) {
+            feedbackRow?.visibility = View.GONE
+            tvReason.visibility = View.GONE
+            return
+        }
+
+        feedbackRow?.visibility = View.VISIBLE
+        val evidenceId = EvidenceFeedbackManager.evidenceId(appPackageName, labelKey, evidenceText)
+
+        // Áp trạng thái đã lưu (nếu có)
+        applyFeedbackState(ctx, btnLike, btnDislike, tvReason,
+            EvidenceFeedbackManager.getState(evidenceId), null)
+
+        // ── LIKE ────────────────────────────────────────────────────────────
+        btnLike.setOnClickListener {
+            val current = EvidenceFeedbackManager.getState(evidenceId)
+            if (current == EvidenceFeedbackManager.FeedbackState.LIKED) {
+                // Toggle off
+                EvidenceFeedbackManager.clearFeedback(evidenceId)
+                applyFeedbackState(ctx, btnLike, btnDislike, tvReason,
+                    EvidenceFeedbackManager.FeedbackState.NONE, null)
+            } else {
+                EvidenceFeedbackManager.like(evidenceId)
+                applyFeedbackState(ctx, btnLike, btnDislike, tvReason,
+                    EvidenceFeedbackManager.FeedbackState.LIKED, null)
+                Toast.makeText(ctx, ctx.getString(R.string.feedback_liked_toast), Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // ── DISLIKE ─────────────────────────────────────────────────────────
+        btnDislike.setOnClickListener {
+            val current = EvidenceFeedbackManager.getState(evidenceId)
+            if (current == EvidenceFeedbackManager.FeedbackState.DISLIKED) {
+                // Toggle off
+                EvidenceFeedbackManager.clearFeedback(evidenceId)
+                applyFeedbackState(ctx, btnLike, btnDislike, tvReason,
+                    EvidenceFeedbackManager.FeedbackState.NONE, null)
+            } else {
+                showDislikeDialog(ctx, evidenceId, labelKey, evidenceText, btnLike, btnDislike, tvReason)
+            }
+        }
+    }
+
+
+    /**
+     * Hiển thị dialog yêu cầu người dùng nhập lý do dislike.
+     * Dialog chỉ đóng được khi lý do không rỗng.
+     */
+    private fun showDislikeDialog(
+        ctx: Context,
+        evidenceId: String,
+        labelKey: String,
+        evidenceText: String,
+        btnLike: LinearLayout,
+        btnDislike: LinearLayout,
+        tvReason: TextView
+    ) {
+        val inflater = LayoutInflater.from(ctx)
+        val dialogView = inflater.inflate(R.layout.dialog_dislike_reason, null)
+        val etReason = dialogView.findViewById<EditText>(R.id.etDislikeReason)
+        val tvError = dialogView.findViewById<TextView>(R.id.tvDislikeError)
+
+        // Hiển thị trước một phần câu để người dùng nhớ ngữ cảnh
+        dialogView.findViewById<TextView>(R.id.tvEvidencePreview)?.text =
+            "\"${evidenceText.take(120)}${if (evidenceText.length > 120) "…" else ""}\""
+
+        val dialog = AlertDialog.Builder(ctx)
+            .setTitle(ctx.getString(R.string.feedback_dislike_dialog_title))
+            .setView(dialogView)
+            .setPositiveButton(ctx.getString(R.string.feedback_dislike_submit), null) // null để override
+            .setNegativeButton(ctx.getString(R.string.feedback_dislike_cancel), null)
+            .create()
+
+        dialog.setOnShowListener {
+            // Override positive button để kiểm tra validation trước khi đóng
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val reason = etReason.text.toString().trim()
+                if (reason.isEmpty()) {
+                    tvError.visibility = View.VISIBLE
+                    tvError.text = ctx.getString(R.string.feedback_dislike_error)
+                } else {
+                    tvError.visibility = View.GONE
+                    EvidenceFeedbackManager.dislike(
+                        context = ctx,
+                        evidenceId = evidenceId,
+                        packageName = appPackageName,
+                        labelKey = labelKey,
+                        evidenceText = evidenceText,
+                        reason = reason
+                    )
+                    applyFeedbackState(ctx, btnLike, btnDislike, tvReason,
+                        EvidenceFeedbackManager.FeedbackState.DISLIKED, reason)
+                    Toast.makeText(ctx, ctx.getString(R.string.feedback_disliked_toast), Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                }
+            }
+        }
+
+        dialog.show()
+    }
+
+    /**
+     * Cập nhật visual của cặp nút like/dislike và dòng lý do dựa trên trạng thái.
+     */
+    private fun applyFeedbackState(
+        ctx: Context,
+        btnLike: LinearLayout,
+        btnDislike: LinearLayout,
+        tvReason: TextView,
+        state: EvidenceFeedbackManager.FeedbackState,
+        reason: String?
+    ) {
+        when (state) {
+            EvidenceFeedbackManager.FeedbackState.LIKED -> {
+                btnLike.setBackgroundResource(R.drawable.bg_feedback_btn_liked)
+                btnDislike.setBackgroundResource(R.drawable.bg_feedback_btn_default)
+                tvReason.visibility = View.GONE
+            }
+            EvidenceFeedbackManager.FeedbackState.DISLIKED -> {
+                btnLike.setBackgroundResource(R.drawable.bg_feedback_btn_default)
+                btnDislike.setBackgroundResource(R.drawable.bg_feedback_btn_disliked)
+                if (!reason.isNullOrBlank()) {
+                    tvReason.text = ctx.getString(R.string.feedback_dislike_reason_prefix, reason)
+                    tvReason.visibility = View.VISIBLE
+                } else {
+                    // Trạng thái dislike nhưng không có reason trong bộ nhớ (sau khi scroll recycler)
+                    tvReason.visibility = View.GONE
+                }
+            }
+            EvidenceFeedbackManager.FeedbackState.NONE -> {
+                btnLike.setBackgroundResource(R.drawable.bg_feedback_btn_default)
+                btnDislike.setBackgroundResource(R.drawable.bg_feedback_btn_default)
+                tvReason.visibility = View.GONE
+            }
         }
     }
 }
