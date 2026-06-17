@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    dialog_dislike_reason.xml
+    Dialog yêu cầu người dùng nhập lý do không đồng ý với bằng chứng.
+    Hiển thị preview câu bằng chứng để người dùng nhớ ngữ cảnh.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- Label mô tả -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Bằng chứng bạn đang đánh giá:"
+        android:textSize="12sp"
+        android:textColor="#94A3B8"
+        android:layout_marginBottom="6dp" />
+
+    <!-- Preview câu bằng chứng -->
+    <TextView
+        android:id="@+id/tvEvidencePreview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_evidence_block"
+        android:padding="10dp"
+        android:textSize="11sp"
+        android:textStyle="italic"
+        android:textColor="#64748B"
+        android:lineSpacingMultiplier="1.4"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Label lý do -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Lý do không đồng ý *"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:textColor="#1E293B"
+        android:layout_marginBottom="8dp" />
+
+    <!-- Input lý do -->
+    <EditText
+        android:id="@+id/etDislikeReason"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="80dp"
+        android:gravity="top|start"
+        android:hint="Ví dụ: Câu này không liên quan đến quyền vị trí, hoặc nội dung bị sai…"
+        android:textSize="13sp"
+        android:textColor="#1E293B"
+        android:textColorHint="#94A3B8"
+        android:inputType="textMultiLine|textCapSentences"
+        android:background="@drawable/bg_input_reason"
+        android:padding="12dp"
+        android:imeOptions="flagNoEnterAction" />
+
+    <!-- Thông báo lỗi validation -->
+    <TextView
+        android:id="@+id/tvDislikeError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Vui lòng nhập lý do trước khi gửi."
+        android:textSize="11sp"
+        android:textColor="#EF4444"
+        android:layout_marginTop="6dp"
+        android:visibility="gone" />
+
+</LinearLayout>

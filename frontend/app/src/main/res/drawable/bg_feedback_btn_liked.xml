@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_feedback_btn_liked.xml: nút feedback khi đã LIKE (xanh lá nhạt) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#DCFCE7" />
+    <corners android:radius="8dp" />
+    <stroke android:width="1dp" android:color="#86EFAC" />
+</shape>
