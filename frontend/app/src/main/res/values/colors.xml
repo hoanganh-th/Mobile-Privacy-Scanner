@@ -1,96 +1,145 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- ==================================================================== -->
+    <!-- BASE COLOR PALETTE (PRIMITIVES)                                      -->
+    <!-- ==================================================================== -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="splash_bg">#0F0F1A</color>
+    
+    <!-- Neutrals (Gray & Slate) -->
+    <color name="slate_950">#0F0F1A</color>
+    <color name="slate_800">#1E293B</color>
+    <color name="gray_600">#757575</color>
+    <color name="slate_500">#64748B</color>
+    <color name="slate_400">#94A3B8</color>
+    <color name="slate_300">#CBD5E1</color>
+    <color name="gray_300">#D1D5DB</color>
+    <color name="slate_200">#E2E8F0</color>
+    <color name="gray_100">#F3F4F6</color>
+    <color name="slate_100">#F1F5F9</color>
+    <color name="gray_50">#FAFAFA</color>
+    <color name="slate_50">#F8FAFC</color>
+
+    <!-- Brand Colors (Indigo/Blue) -->
+    <color name="indigo_950">#1A1638</color>
+    <color name="indigo_900">#262152</color>
+    <color name="indigo_800">#3D3880</color>
+    <color name="indigo_500">#6366F1</color>
+    <color name="indigo_100">#EEEDF8</color>
+    <color name="indigo_50">#EEF2FF</color>
+    <color name="blue_100">#DCF0FF</color>
+
+    <!-- Greens (Success / Safe) -->
+    <color name="green_700">#15803D</color>
+    <color name="green_500">#22C55E</color>
+    <color name="green_100">#DCFCE7</color>
+
+    <!-- Reds & Rose (Error / Dangerous) -->
+    <color name="red_700">#B91C1C</color>
+    <color name="red_500">#EF4444</color>
+    <color name="red_400">#FF6B6B</color>
+    <color name="red_100">#FEE2E2</color>
+    <color name="rose_100">#FFE4E6</color>
+
+    <!-- Oranges & Ambers (Warning / Medium Risk) -->
+    <color name="orange_700">#C2410C</color>
+    <color name="orange_600">#EA580C</color>
+    <color name="amber_600">#D97706</color>
+    <color name="orange_500">#F97316</color>
+    <color name="amber_500">#F59E0B</color>
+    <color name="orange_100">#FFEDD5</color>
+    <color name="amber_100">#FEF3C7</color>
+    <color name="yellow_100">#FFF3CD</color>
+
+    <!-- ==================================================================== -->
+    <!-- SEMANTIC COLORS (MAPPED TO PRIMITIVES)                               -->
+    <!-- ==================================================================== -->
+    <color name="splash_bg">@color/slate_950</color>
 
     <!-- Tracker category badge colours -->
-    <color name="tracker_crash">#15803D</color>          <!-- xanh lá -->
-    <color name="tracker_analytics">#15803D</color>      <!-- xanh lá -->
-    <color name="tracker_social">#D97706</color>         <!-- vàng -->
-    <color name="tracker_advertising">#D97706</color>    <!-- vàng -->
-    <color name="tracker_location">#EA580C</color>       <!-- cam -->
-    <color name="tracker_profiling">#EA580C</color>      <!-- cam -->
-    <color name="tracker_fingerprinting">#B91C1C</color> <!-- đỏ -->
-    <color name="tracker_unknown">#757575</color>        <!-- xám -->
+    <color name="tracker_crash">@color/green_700</color>
+    <color name="tracker_analytics">@color/green_700</color>
+    <color name="tracker_social">@color/amber_600</color>
+    <color name="tracker_advertising">@color/amber_600</color>
+    <color name="tracker_location">@color/orange_600</color>
+    <color name="tracker_profiling">@color/orange_600</color>
+    <color name="tracker_fingerprinting">@color/red_700</color>
+    <color name="tracker_unknown">@color/gray_600</color>
 
+    <!-- Risk Level Colors -->
+    <color name="risk_low">@color/green_700</color>
+    <color name="risk_medium">@color/orange_700</color>
+    <color name="risk_high">@color/red_700</color>
+    <color name="risk_low_bg">@color/green_100</color>
+    <color name="risk_medium_bg">@color/orange_100</color>
+    <color name="risk_high_bg">@color/red_100</color>
 
-    <!-- ── Risk Level Colors ─────────────────────────────────────────── -->
-    <!-- HIGH CONTRAST RISK LEVELS -->
-    <color name="risk_low">#15803D</color>            <!-- Deep green -->
-    <color name="risk_medium">#C2410C</color>         <!-- Deep orange/rust -->
-    <color name="risk_high">#B91C1C</color>           <!-- Deep red -->
+    <!-- Sensitivity Colors -->
+    <color name="sensitivity_high">@color/red_500</color>
+    <color name="sensitivity_high_bg">@color/red_100</color>
+    <color name="sensitivity_medium">@color/amber_500</color>
+    <color name="sensitivity_medium_bg">@color/amber_100</color>
+    <color name="sensitivity_low">@color/green_500</color>
+    <color name="sensitivity_low_bg">@color/green_100</color>
 
-    <!-- Light backgrounds for risk levels for text/chips -->
-    <color name="risk_low_bg">#DCFCE7</color>
-    <color name="risk_medium_bg">#FFEDD5</color>
-    <color name="risk_high_bg">#FEE2E2</color>
+    <!-- Severity / Consistency Colors -->
+    <color name="severity_high">@color/red_500</color>
+    <color name="severity_high_bg">@color/red_100</color>
+    <color name="severity_medium">@color/orange_500</color>
+    <color name="severity_medium_bg">@color/orange_100</color>
+    <color name="severity_low">@color/amber_500</color>
+    <color name="severity_low_bg">@color/amber_100</color>
+    <color name="severity_none">@color/green_500</color>
+    <color name="severity_none_bg">@color/green_100</color>
 
-    <!-- ── Sensitivity Colors ────────────────────────────────────────── -->
-    <color name="sensitivity_high">#EF4444</color>
-    <color name="sensitivity_high_bg">#FEE2E2</color>
-    <color name="sensitivity_medium">#F59E0B</color>
-    <color name="sensitivity_medium_bg">#FEF3C7</color>
-    <color name="sensitivity_low">#22C55E</color>
-    <color name="sensitivity_low_bg">#DCFCE7</color>
+    <!-- Criterion Card Background Colors -->
+    <color name="bg_criterion_1">@color/rose_100</color>
+    <color name="bg_criterion_2">@color/blue_100</color>
+    <color name="bg_criterion_3">@color/yellow_100</color>
 
-    <!-- ── Severity / Consistency Colors ─────────────────────────────── -->
-    <color name="severity_high">#EF4444</color>
-    <color name="severity_high_bg">#FEE2E2</color>
-    <color name="severity_medium">#F97316</color>
-    <color name="severity_medium_bg">#FFEDD5</color>
-    <color name="severity_low">#F59E0B</color>
-    <color name="severity_low_bg">#FEF3C7</color>
-    <color name="severity_none">#22C55E</color>
-    <color name="severity_none_bg">#DCFCE7</color>
+    <!-- UI Surface Colors -->
+    <color name="surface_bg">@color/slate_50</color>
+    <color name="card_bg">@color/white</color>
+    <color name="divider">@color/slate_200</color>
+    <color name="text_primary">@color/slate_800</color>
+    <color name="text_secondary">@color/slate_500</color>
+    <color name="text_hint">@color/slate_400</color>
+    <color name="evidence_bg">@color/gray_100</color>
+    <color name="evidence_border">@color/gray_300</color>
+    <color name="score_track">@color/slate_200</color>
+    <color name="accent_blue">@color/indigo_900</color>
+    <color name="accent_blue_bg">@color/indigo_100</color>
+    <color name="dangerous_badge">@color/red_400</color>
+    <color name="dangerous_badge_bg">@color/red_100</color>
+    <color name="safe_badge">@color/green_500</color>
+    <color name="safe_badge_bg">@color/green_100</color>
 
-    <!-- ── Criterion Card Background Colors ──────────────────────────── -->
-    <color name="bg_criterion_1">#FFE4E6</color>       <!-- light pink/red for security -->
-    <color name="bg_criterion_2">#DCF0FF</color>       <!-- light blue for sensitivity -->
-    <color name="bg_criterion_3">#FFF3CD</color>       <!-- light yellow for consistency -->
+    <!-- Primary Brand Colors -->
+    <color name="primary">@color/indigo_900</color>
+    <color name="primary_dark">@color/indigo_950</color>
+    <color name="primary_light">@color/indigo_800</color>
+    <color name="primary_bg">@color/indigo_100</color>
 
-    <!-- ── UI Surface Colors ─────────────────────────────────────────── -->
-    <color name="surface_bg">#F8FAFC</color>
-    <color name="card_bg">#FFFFFF</color>
-    <color name="divider">#E2E8F0</color>
-    <color name="text_primary">#1E293B</color>
-    <color name="text_secondary">#64748B</color>
-    <color name="text_hint">#94A3B8</color>
-    <color name="evidence_bg">#F3F4F6</color>
-    <color name="evidence_border">#D1D5DB</color>
-    <color name="score_track">#E2E8F0</color>
-    <color name="accent_blue">#262152</color>
-    <color name="accent_blue_bg">#EEEDF8</color>
-    <color name="dangerous_badge">#FF6B6B</color>
-    <color name="dangerous_badge_bg">#FEE2E2</color>
-    <color name="safe_badge">#22C55E</color>
-    <color name="safe_badge_bg">#DCFCE7</color>
-
-    <!-- ── Primary Brand Color: #262152 (Dark Indigo) ──── -->
-    <color name="primary">#262152</color>
-    <color name="primary_dark">#1A1638</color>
-    <color name="primary_light">#3D3880</color>
-    <color name="primary_bg">#EEEDF8</color>
     <!-- Criterion accent colors -->
-    <color name="criterion1_accent">#EF4444</color>
-    <color name="criterion1_accent_bg">#FEE2E2</color>
-    <color name="criterion2_accent">#262152</color>
-    <color name="criterion2_accent_bg">#EEEDF8</color>
-    <color name="criterion3_accent">#F59E0B</color>
-    <color name="criterion3_accent_bg">#FEF3C7</color>
-    <!-- Surface / stat card -->
-    <color name="surface_bg_2">#F1F5F9</color>
-    <!-- App list -->
-    <color name="icon_container_bg">#EEEDF8</color>
-    <color name="analyze_btn_bg">#262152</color>
-    <color name="analyze_btn_text">#FFFFFF</color>
-    <color name="text_on_primary">#FFFFFF</color>
-    <color name="divider_strong">#CBD5E1</color>
-    <color name="card_bg_elevated">#FAFAFA</color>
-    <color name="section_header_bg">#F1F5F9</color>
+    <color name="criterion1_accent">@color/red_500</color>
+    <color name="criterion1_accent_bg">@color/red_100</color>
+    <color name="criterion2_accent">@color/indigo_900</color>
+    <color name="criterion2_accent_bg">@color/indigo_100</color>
+    <color name="criterion3_accent">@color/amber_500</color>
+    <color name="criterion3_accent_bg">@color/amber_100</color>
 
-    <!-- ── Consistency label visual hierarchy ──────────────────────── -->
-    <color name="label_accent_bar">#F59E0B</color>
-    <color name="perm_row_border">#6366F1</color>
-    <color name="perm_row_border_bg">#EEF2FF</color>
+    <!-- Additional Surfaces & Components -->
+    <color name="surface_bg_2">@color/slate_100</color>
+    <color name="icon_container_bg">@color/indigo_100</color>
+    <color name="analyze_btn_bg">@color/indigo_900</color>
+    <color name="analyze_btn_text">@color/white</color>
+    <color name="text_on_primary">@color/white</color>
+    <color name="divider_strong">@color/slate_300</color>
+    <color name="card_bg_elevated">@color/gray_50</color>
+    <color name="section_header_bg">@color/slate_100</color>
+
+    <!-- Consistency label visual hierarchy -->
+    <color name="label_accent_bar">@color/amber_500</color>
+    <color name="perm_row_border">@color/indigo_500</color>
+    <color name="perm_row_border_bg">@color/indigo_50</color>
 </resources>

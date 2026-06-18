@@ -68,7 +68,7 @@
                 android:background="@drawable/bg_badge_red"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
-                android:textColor="@android:color/white"
+                android:textColor="@color/slate_500"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:gravity="center" />

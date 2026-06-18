@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     private val dashboardFragment by lazy { DashboardFragment() }
     private val statsFragment by lazy { StatsFragment() }
     private val appsFragment by lazy { AppsFragment() }
+    private val aboutFragment by lazy { AboutFragment() }
     private var activeFragment: Fragment = dashboardFragment
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,8 +55,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupFragments(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) {
-            // Lần đầu: thêm cả 3 fragment, chỉ show Home
+            // Lần đầu: thêm cả 4 fragment, chỉ show Home
             supportFragmentManager.beginTransaction()
+                .add(R.id.fragmentContainer, aboutFragment, "about").hide(aboutFragment)
                 .add(R.id.fragmentContainer, appsFragment, "apps").hide(appsFragment)
                 .add(R.id.fragmentContainer, statsFragment, "stats").hide(statsFragment)
                 .add(R.id.fragmentContainer, dashboardFragment, "home")
@@ -66,6 +68,7 @@ class MainActivity : AppCompatActivity() {
             activeFragment = when (tag) {
                 "stats" -> supportFragmentManager.findFragmentByTag("stats") ?: statsFragment
                 "apps"  -> supportFragmentManager.findFragmentByTag("apps")  ?: appsFragment
+                "about" -> supportFragmentManager.findFragmentByTag("about") ?: aboutFragment
                 else    -> supportFragmentManager.findFragmentByTag("home")   ?: dashboardFragment
             }
         }
@@ -76,6 +79,7 @@ class MainActivity : AppCompatActivity() {
         val tag = when (activeFragment) {
             is StatsFragment -> "stats"
             is AppsFragment  -> "apps"
+            is AboutFragment -> "about"
             else             -> "home"
         }
         outState.putString("active_fragment", tag)
@@ -87,6 +91,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_home  -> showFragment(dashboardFragment)
                 R.id.nav_stats -> showFragment(statsFragment)
                 R.id.nav_apps  -> showFragment(appsFragment)
+                R.id.nav_about -> showFragment(aboutFragment)
             }
             true
         }

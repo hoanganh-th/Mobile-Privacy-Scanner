@@ -50,7 +50,7 @@
             android:background="@drawable/bg_badge_orange"
             android:paddingHorizontal="12dp"
             android:paddingVertical="4dp"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/slate_500"
             android:textSize="13sp"
             android:textStyle="bold"
             tools:text="12 app" />

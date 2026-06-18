@@ -5,7 +5,7 @@
     android:id="@+id/dashboardScrollView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#262152"
+    android:background="@color/primary"
     android:fillViewport="true">
 
     <LinearLayout
@@ -35,7 +35,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Mobile Privacy Scanner"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/white"
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.03"
@@ -146,7 +146,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Tổng Quan Thiết Bị"
-                    android:textColor="#FFFFFFFF"
+                    android:textColor="@color/white"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:layout_marginBottom="12dp" />
@@ -180,7 +180,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="–"
-                                android:textColor="#FFFFFFFF"
+                                android:textColor="@color/white"
                                 android:textSize="26sp"
                                 android:textStyle="bold"
                                 tools:text="45" />
@@ -220,7 +220,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="–"
-                                android:textColor="#FF6B6B"
+                                android:textColor="@color/white"
                                 android:textSize="26sp"
                                 android:textStyle="bold"
                                 tools:text="128" />
@@ -259,7 +259,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="–"
-                                android:textColor="#FFB347"
+                                android:textColor="@color/white"
                                 android:textSize="26sp"
                                 android:textStyle="bold"
                                 tools:text="63" />
@@ -310,7 +310,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Top App — Nhiều Quyền Nguy Hiểm"
-                        android:textColor="#FFFFFFFF"
+                        android:textColor="@color/white"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -355,7 +355,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Top App — Nhiều Tracker"
-                        android:textColor="#FFFFFFFF"
+                        android:textColor="@color/white"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 

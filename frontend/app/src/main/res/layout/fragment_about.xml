@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#262152"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Hero -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="40dp"
+            android:paddingBottom="24dp"
+            android:paddingHorizontal="24dp">
+
+            <ImageView
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_marginBottom="12dp"
+                android:src="@mipmap/ic_launcher"
+                android:contentDescription="App Logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mobile Privacy Scanner"
+                android:textColor="@color/white"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.03"
+                android:gravity="center" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="Công cụ phân tích quyền riêng tư ứng dụng Android"
+                android:textColor="#99FFFFFF"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Content -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:paddingBottom="32dp">
+
+            <!-- Card: Về công cụ -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#33FFFFFF">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Về công cụ"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Mobile Privacy Scanner giúp bạn hiểu rõ các ứng dụng Android đang yêu cầu những quyền gì, nhúng những tracker nào và chính sách quyền riêng tư của chúng có trung thực với người dùng hay không.\n\nCông cụ thực hiện phân tích 3 chiều:\n• Phân tích quyền (Permission Analysis)\n• Phát hiện tracker (Tracker Detection)\n• Kiểm tra tính nhất quán chính sách (Policy Consistency)" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Card: Cách đánh giá -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#33FFFFFF">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cách đánh giá"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Mỗi ứng dụng được chấm điểm dựa trên 3 tiêu chí:\n\n1. Mức độ nguy hiểm của quyền\nCác quyền được phân loại theo mức: Nguy hiểm cao / Trung bình / Thấp. Quyền nguy hiểm như READ_CONTACTS, ACCESS_FINE_LOCATION có trọng số cao hơn.\n\n2. Số lượng và loại tracker\nTracker quảng cáo và fingerprinting được tính điểm nặng hơn crash-reporter hay analytics thông thường.\n\n3. Tính nhất quán chính sách\nHệ thống dùng mô hình TinyBERT để so sánh những gì app khai báo trong chính sách với quyền thực tế app yêu cầu. Nếu app thu thập dữ liệu nhưng không đề cập trong policy → đánh dấu không nhất quán." />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Card: Permissions -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#33FFFFFF">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Quyền &amp; Quyền nguy hiểm"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Android phân loại quyền thành hai nhóm:\n\n• Quyền thông thường (Normal Permissions)\nĐược cấp tự động, ít ảnh hưởng đến riêng tư. Ví dụ: INTERNET, VIBRATE, SET_ALARM.\n\n• Quyền nguy hiểm (Dangerous Permissions)\nYêu cầu người dùng đồng ý thủ công. Chúng có thể truy cập dữ liệu nhạy cảm:\n  - READ_CONTACTS — đọc toàn bộ danh bạ\n  - ACCESS_FINE_LOCATION — vị trí GPS chính xác\n  - READ_CALL_LOG — lịch sử cuộc gọi\n  - RECORD_AUDIO — ghi âm micro\n  - READ_SMS — đọc tin nhắn\n  - CAMERA — truy cập camera\n  - READ_EXTERNAL_STORAGE — đọc file thiết bị\n  - PROCESS_OUTGOING_CALLS — theo dõi cuộc gọi đi\n\nLưu ý: Một app yêu cầu nhiều quyền nguy hiểm không liên quan đến chức năng chính là dấu hiệu cảnh báo." />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Card: Trackers -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#33FFFFFF">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Các loại Tracker"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="Tracker là các thư viện bên thứ ba nhúng vào ứng dụng để thu thập dữ liệu người dùng. Có 6 loại chính:\n\n• Analytics (Phân tích hành vi)\nThu thập cách người dùng tương tác với app: màn hình nào được xem, tính năng nào được dùng. Ví dụ: Firebase Analytics, Mixpanel, Amplitude.\n\n• Advertising (Quảng cáo)\nHiển thị quảng cáo nhắm mục tiêu, chia sẻ dữ liệu hành vi với mạng quảng cáo. Ví dụ: Google AdMob, Facebook Ads. Ảnh hưởng riêng tư cao — dữ liệu được bán cho bên thứ ba.\n\n• Crash Reporting (Báo cáo lỗi)\nGhi lại stack trace khi app bị crash. Ít ảnh hưởng riêng tư nhất. Ví dụ: Firebase Crashlytics, Sentry.\n\n• Fingerprinting (Nhận dạng thiết bị)\nTạo ID duy nhất từ thông tin phần cứng (model máy, độ phân giải, font…) để theo dõi người dùng ngay cả sau khi reset. Mức độ xâm phạm cao nhất.\n\n• Profiling (Xây dựng hồ sơ)\nXây dựng hồ sơ nhân khẩu học: tuổi, sở thích, thói quen. Ví dụ: OneSignal, Clearbit.\n\n• Location (Vị trí)\nThu thập và chia sẻ vị trí địa lý của người dùng với bên thứ ba. Ví dụ: Foursquare Pilgrim, Skyhook.\n\n• Social (Mạng xã hội)\nKết nối dữ liệu app với tài khoản MXH, theo dõi cross-platform. Ví dụ: Facebook Login SDK." />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Card: Privacy Tips -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#33FFFFFF">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Mẹo bảo vệ quyền riêng tư"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="#CCFFFFFF"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="4dp"
+                        android:text="• Chỉ cấp quyền khi thực sự cần thiết cho chức năng app\n• Thu hồi quyền vị trí / micro / camera khi không dùng\n• Ưu tiên app mã nguồn mở hoặc điểm riêng tư cao\n• Đọc kỹ chính sách bảo mật trước khi cài đặt\n• Cảnh giác với app miễn phí nhúng nhiều tracker quảng cáo\n• Sử dụng chế độ 'Chỉ khi dùng app' cho quyền vị trí" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
