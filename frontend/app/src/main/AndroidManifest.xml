@@ -29,7 +29,7 @@
         android:theme="@style/Theme.MobilePrivacyScanner"
         tools:targetApi="31">
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.main.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -39,26 +39,26 @@
         </activity>
         <!-- Analysis Result Screens -->
         <activity
-            android:name=".AnalysisResultActivity"
+            android:name=".ui.result.AnalysisResultActivity"
             android:exported="false"
-            android:parentActivityName=".MainActivity" />
+            android:parentActivityName=".ui.main.MainActivity" />
         <activity
-            android:name=".Criterion1DetailActivity"
+            android:name=".ui.result.Criterion1DetailActivity"
             android:exported="false"
-            android:parentActivityName=".AnalysisResultActivity" />
+            android:parentActivityName=".ui.result.AnalysisResultActivity" />
         <activity
-            android:name=".Criterion2DetailActivity"
+            android:name=".ui.result.Criterion2DetailActivity"
             android:exported="false"
-            android:parentActivityName=".AnalysisResultActivity" />
+            android:parentActivityName=".ui.result.AnalysisResultActivity" />
         <activity
-            android:name=".Criterion3DetailActivity"
+            android:name=".ui.result.Criterion3DetailActivity"
             android:exported="false"
-            android:parentActivityName=".AnalysisResultActivity" />
+            android:parentActivityName=".ui.result.AnalysisResultActivity" />
         <!-- Quick Analysis (on-device, no backend) -->
         <activity
-            android:name=".QuickAnalysisActivity"
+            android:name=".ui.result.QuickAnalysisActivity"
             android:exported="false"
-            android:parentActivityName=".MainActivity" />
+            android:parentActivityName=".ui.main.MainActivity" />
     </application>
 
 </manifest>

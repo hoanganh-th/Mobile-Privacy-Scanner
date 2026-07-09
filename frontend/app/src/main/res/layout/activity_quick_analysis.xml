@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/surface_bg"
-    tools:context=".QuickAnalysisActivity">
+    tools:context=".ui.result.QuickAnalysisActivity">
 
     <!-- AppBar -->
     <com.google.android.material.appbar.AppBarLayout
@@ -203,12 +203,13 @@
                             android:textColor="@color/text_secondary"
                             android:layout_marginBottom="8dp" />
 
-                        <LinearLayout
+                        <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/policyLabelsContainer"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:layout_marginBottom="12dp" />
+                            android:nestedScrollingEnabled="false"
+                            android:layout_marginBottom="12dp"
+                            tools:listitem="@layout/item_policy_label" />
 
                         <!-- Consistency Check Result -->
                         <LinearLayout

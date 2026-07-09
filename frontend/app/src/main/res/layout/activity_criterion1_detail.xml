@@ -12,7 +12,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/surface_bg"
-    tools:context=".Criterion1DetailActivity">
+    tools:context=".ui.result.Criterion1DetailActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
