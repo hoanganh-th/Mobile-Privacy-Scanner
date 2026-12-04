@@ -11,6 +11,7 @@ import com.example.mobileprivacyscanner.data.Criterion3Display
 import com.example.mobileprivacyscanner.R
 import com.example.mobileprivacyscanner.data.ScanReport
 import com.example.mobileprivacyscanner.databinding.ActivityCriterion3DetailBinding
+import com.example.mobileprivacyscanner.ui.util.AnalysisUiUtils
 
 /**
  * Criterion 3 Detail Screen: Nhất Quán Chính Sách
@@ -56,7 +57,7 @@ class Criterion3DetailActivity : AppCompatActivity() {
 
     private fun bindData(c3: Criterion3Display) {
         // Score header
-        binding.criterion3Score.text = getString(R.string.score_of, c3.score, 40)
+        binding.criterion3Score.text = getString(R.string.score_of, AnalysisUiUtils.formatScore(c3.score), 40)
         binding.criterion3Explanation.text = c3.explanation
 
         // Quản lý hiển thị Banner URL ở trên cùng

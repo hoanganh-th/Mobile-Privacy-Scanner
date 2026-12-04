@@ -12,6 +12,7 @@ import com.example.mobileprivacyscanner.R
 import com.example.mobileprivacyscanner.data.ScanReport
 import com.example.mobileprivacyscanner.ui.adapter.TrackerAnalysisAdapter
 import com.example.mobileprivacyscanner.databinding.ActivityCriterion1DetailBinding
+import com.example.mobileprivacyscanner.ui.util.AnalysisUiUtils
 
 /**
  * Criterion 1 Detail Screen: Mật Độ Quyền & Tracker
@@ -53,7 +54,7 @@ class Criterion1DetailActivity : AppCompatActivity() {
 
     private fun bindData(c1: Criterion1Display, c2: Criterion2Display) {
         // Score header
-        binding.criterion1Score.text = getString(R.string.score_of, c1.score, 30)
+        binding.criterion1Score.text = getString(R.string.score_of, AnalysisUiUtils.formatScore(c1.score), 30)
         binding.criterion1Explanation.text = c1.explanation
 
         // Combined statistics - Permission count

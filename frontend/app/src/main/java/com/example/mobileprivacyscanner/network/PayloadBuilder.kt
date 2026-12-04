@@ -20,14 +20,6 @@ import com.example.mobileprivacyscanner.data.TrackersPayload
  */
 object PayloadBuilder {
 
-    /**
-     * Tạo [ScanPayload] từ dữ liệu đã có sẵn.
-     *
-     * @param appInfo          Thông tin cơ bản của ứng dụng
-     * @param permissionDetails Danh sách quyền
-     * @param trackerResult    Kết quả quét tracker từ [TrackerAnalyzer]
-     * @param packageManager   Dùng để bổ sung `permission_group` nếu chưa có
-     */
     fun build(
         appInfo: AppInfo,
         permissionDetails: List<PermissionDetail>,
@@ -35,7 +27,7 @@ object PayloadBuilder {
         packageManager: PackageManager
     ): ScanPayload {
 
-        // ── Permissions ───────────────────────────────────────────────────────
+        // Permissions
         val permissionPayloads = permissionDetails.map { perm ->
             PermissionPayload(
                 name = perm.name,
@@ -43,7 +35,7 @@ object PayloadBuilder {
             )
         }
 
-        // ── Trackers ──────────────────────────────────────────────────────────
+        // Trackers
         val trackers = trackerResult?.trackers ?: emptyList()
         val trackerPayloads = trackers.map { tracker ->
             TrackerPayload(
@@ -74,8 +66,7 @@ object PayloadBuilder {
         )
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
-
+    // Private helpers
     /**
      * Chuyển đổi slash-notation DEX class path sang dot-notation package name
      * để khớp với định dạng `signatures_matched` mà backend mong đợi.

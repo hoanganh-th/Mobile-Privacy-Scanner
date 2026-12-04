@@ -16,18 +16,13 @@ import com.example.mobileprivacyscanner.data.TrackerScanResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
-/**
- * Facade điều phối 3 engine phân tích nhanh chạy song song.
- *
- * Pipeline:
- *  ┌─ async ─┐  PolicyAnalyzer       → PolicyQuickResult
- *  ├─ async ─┤  PermissionRiskAnalyzer → PermissionQuickResult
- *  └─ async ─┘  TrackerRiskAnalyzer   → TrackerQuickResult
- *         ↓
- *     QuickAnalysisResult (tổng hợp)
- *
- * Ba engine chạy song song bằng coroutineScope { async {} } để tối ưu thời gian tổng.
- */
+// Pipeline:
+//     PolicyAnalyzer       → PolicyQuickResult
+//     PermissionRiskAnalyzer → PermissionQuickResult
+//     TrackerRiskAnalyzer   → TrackerQuickResult
+//          ↓
+//     QuickAnalysisResult (tổng hợp)
+
 class QuickAnalysisOrchestrator(
     private val policyAnalyzer: PolicyAnalyzer,
     private val packageManager: PackageManager,
@@ -38,13 +33,6 @@ class QuickAnalysisOrchestrator(
         private const val TAG = "QuickAnalysisOrchestrator"
     }
 
-    /**
-     * Chạy toàn bộ pipeline Quick Analysis cho [packageName].
-     *
-     * Phải gọi trên background thread (Dispatchers.IO).
-     *
-     * @return [QuickAnalysisResult] luôn trả về (không throw), kể cả khi một engine thất bại.
-     */
     suspend fun analyze(
         packageName: String,
         appName: String,
@@ -54,7 +42,7 @@ class QuickAnalysisOrchestrator(
         val startTime = System.currentTimeMillis()
         Log.d(TAG, "[$packageName] Starting quick analysis")
 
-        // ── Chạy song song 3 engine ────────────────────────────────────────────
+        // Chạy song song 3 engine
         val trackerDeferred = async {
             try {
                 trackerAnalyzer.scanPackage(packageName)
@@ -73,18 +61,9 @@ class QuickAnalysisOrchestrator(
             }
         }
 
-        // Tracker result cần trước khi chạy policy (PolicyAnalyzer nhận trackers)
-        val trackerScanResult = trackerDeferred.await()
-        val permissionResult  = permissionDeferred.await()
-
-        // Policy analyzer dùng trackers + permissions để build context
         val policyDeferred = async {
             try {
-                val raw = policyAnalyzer.analyzePolicy(
-                    packageName,
-                    permissions,
-                    trackerScanResult.trackers
-                )
+                val raw = policyAnalyzer.analyzePolicy(packageName)
                 // Lấy policyUrl từ PolicyUrlResolver (đã được cache trong PolicyAnalyzer)
                 val policyUrl = PolicyUrlResolver.resolve(packageName)
 
@@ -99,8 +78,12 @@ class QuickAnalysisOrchestrator(
             }
         }
 
+        // Đợi cả 3 nhánh hoàn thành
+        val trackerScanResult = trackerDeferred.await()
+        val permissionResult  = permissionDeferred.await()
+        val policyResult      = policyDeferred.await()
+
         val trackerResult = TrackerRiskAnalyzer.analyze(trackerScanResult)
-        val policyResult  = policyDeferred.await()
 
         val totalTime = System.currentTimeMillis() - startTime
 

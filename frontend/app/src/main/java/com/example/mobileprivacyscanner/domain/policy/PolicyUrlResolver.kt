@@ -8,13 +8,7 @@ import okhttp3.Request
 import org.jsoup.Jsoup
 import java.util.concurrent.TimeUnit
 
-/**
- * Lấy URL privacy policy của app từ Google Play Store.
- * Port từ get_policy_url() + fetch_html() trong policy_fetcher.py (Python):
- *  - python dùng google_play_scraper → Kotlin scrape trực tiếp trang Play Store
- *  - python dùng httpx async         → Kotlin dùng OkHttp trên Dispatchers.IO
- *  - python dùng BeautifulSoup       → Kotlin dùng Jsoup
- */
+
 object PolicyUrlResolver {
 
     private const val TAG = "PolicyUrlResolver"

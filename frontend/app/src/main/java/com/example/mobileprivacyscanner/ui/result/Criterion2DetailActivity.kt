@@ -8,6 +8,7 @@ import com.example.mobileprivacyscanner.ui.adapter.DataTypeAdapter
 import com.example.mobileprivacyscanner.R
 import com.example.mobileprivacyscanner.data.ScanReport
 import com.example.mobileprivacyscanner.databinding.ActivityCriterion2DetailBinding
+import com.example.mobileprivacyscanner.ui.util.AnalysisUiUtils
 
 /**
  * Criterion 2 Detail Screen: Độ Nhạy Cảm Dữ Liệu
@@ -48,7 +49,7 @@ class Criterion2DetailActivity : AppCompatActivity() {
 
     private fun bindData(c2: Criterion2Display) {
         // Score header
-        binding.criterion2Score.text = getString(R.string.score_of, c2.score, 30)
+        binding.criterion2Score.text = getString(R.string.score_of, AnalysisUiUtils.formatScore(c2.score), 30)
         binding.criterion2Explanation.text = c2.explanation
 
         // Sensitivity stats

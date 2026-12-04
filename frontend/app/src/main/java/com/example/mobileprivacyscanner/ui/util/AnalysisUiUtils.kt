@@ -12,6 +12,11 @@ import com.example.mobileprivacyscanner.R
  */
 object AnalysisUiUtils {
 
+    fun formatScore(score: Double): String {
+        val df = java.text.DecimalFormat("0.##", java.text.DecimalFormatSymbols(java.util.Locale.US))
+        return df.format(score)
+    }
+
     // ── Risk Level ───────────────────────────────────────────────────────────
 
     fun getRiskColor(context: Context, riskLevel: String): Int = when (riskLevel.uppercase()) {

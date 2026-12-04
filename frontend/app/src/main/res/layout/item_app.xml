@@ -81,7 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Phân Tích Nhanh"
+                android:text="Phân Tích Sơ Bộ"
                 android:textColor="#FFFFFFFF"
                 app:strokeColor="#66FFFFFF"
                 android:textSize="11dp"

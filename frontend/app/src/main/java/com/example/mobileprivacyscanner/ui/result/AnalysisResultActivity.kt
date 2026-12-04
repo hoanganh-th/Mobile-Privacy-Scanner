@@ -63,7 +63,7 @@ class AnalysisResultActivity : AppCompatActivity() {
         // ── Score Card ──
         binding.appNameText.text = report.appName
         binding.packageNameText.text = report.packageName
-        binding.totalScoreText.text = score.totalScore.toInt().toString()
+        binding.totalScoreText.text = AnalysisUiUtils.formatScore(score.totalScore)
         binding.riskLevelBadge.text = score.riskLevel.uppercase()
         binding.riskDescriptionText.text = display.riskDescription
         binding.overallExplanationText.text = display.overallExplanation

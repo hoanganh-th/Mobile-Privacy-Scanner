@@ -4,23 +4,10 @@ import android.content.Context
 import android.content.pm.PackageManager
 import ai.onnxruntime.OnnxTensor
 import android.util.Log
-import com.example.mobileprivacyscanner.data.TrackerInfo
 import com.example.mobileprivacyscanner.domain.ml.OnnxModelLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * Phân tích privacy policy bằng TinyBERT ONNX.
- *
- * Pipeline hoàn chỉnh (phía frontend, không cần backend):
- *  1. [PolicyUrlResolver]    → Lấy URL policy từ Play Store
- *  2. [PolicyFetcher]        → Tải HTML, trích xuất raw text (port fetch_html + extract_text)
- *  3. [PolicyTextProcessor]  → Làm sạch, tách câu (port process_policy_text)
- *  4. Tokenize + ONNX inference → Dự đoán nhãn privacy
- *
- * Trước đây: buildText() dùng permission/tracker tên → không chính xác.
- * Bây giờ: dùng nội dung policy thật từ PolicyFetcher.
- */
 class PolicyAnalyzer(private val context: Context, private val packageManager: PackageManager) {
 
     companion object {
@@ -30,7 +17,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
         // Nhãn đầu ra của model — khớp với model_metadata.json
         private val LABELS = listOf("location", "contacts", "camera", "microphone", "storage", "phone", "call_log", "calendar")
 
-        // Số lượng câu xử lý trong một mẻ (batch).
+        // Số lượng câu xử lý trong một batch
         // Lưu ý: Mô hình hiện tại được export với batch_size cố định là 1.
         private const val BATCH_SIZE = 1
     }
@@ -39,10 +26,8 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
     /** Map token → index cho lookup O(1) (BERT vocab ~30k tokens). */
     private var vocabMap: HashMap<String, Int> = HashMap()
 
-    /**
-     * Khởi tạo ONNX environment và load vocab.txt từ assets.
-     * Phải được gọi trước [analyzePolicy].
-     */
+
+    // Khởi tạo ONNX environment và load vocab.txt từ assets.
     suspend fun initialize(): Boolean = withContext(Dispatchers.IO) {
         try {
             modelLoader.initializeEnvironment()
@@ -58,27 +43,13 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
         }
     }
 
-    /**
-     * Pipeline phân tích policy đầy đủ cho [packageName].
-     *
-     * Luồng:
-     *  1. Resolve URL → PolicyUrlResolver
-     *  2. Fetch + extract text → PolicyFetcher
-     *  3. Process text (tách câu, làm sạch) → PolicyTextProcessor
-     *  4. Tokenize + ONNX inference trên từng câu riêng lẻ
-     *  5. Tổng hợp kết quả
-     *
-     * @return [QuickPolicyAnalysis] — luôn trả về, không throw exception
-     */
     suspend fun analyzePolicy(
-        packageName: String,
-        permissions: List<String>,      // Giữ tham số để tương thích với MainAnalysisViewModel
-        trackers: List<TrackerInfo>     // Giữ tham số để tương thích với MainAnalysisViewModel
+        packageName: String
     ): QuickPolicyAnalysis = withContext(Dispatchers.IO) {
         val startTime = System.currentTimeMillis()
 
         try {
-            // ── Bước 1: Lấy URL policy ───────────────────────────────────────
+            // Bước 1: Lấy URL policy
             val policyUrl = PolicyUrlResolver.resolve(packageName)
             if (policyUrl == null) {
                 Log.w(TAG, "[$packageName] No policy URL found, returning empty result")
@@ -86,7 +57,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
             }
             Log.d(TAG, "[$packageName] Policy URL: $policyUrl")
 
-            // ── Bước 2: Fetch HTML + extract raw text ─────────────────────────
+            // Bước 2: Fetch HTML + extract raw text
             // Ưu tiên dùng Headless WebView để lách WAF và render nội dung SPA (như Instagram)
             val fetchResult = PolicyFetcher.fetchWithWebView(context, packageName, policyUrl)
                 ?: PolicyFetcher.fetch(packageName, policyUrl) // Fallback OkHttp nếu WebView lỗi
@@ -96,7 +67,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
                 return@withContext emptyResult(packageName, startTime)
             }
 
-            // ── Bước 3: Process text (tách câu, làm sạch, lọc boilerplate) ───
+            // Bước 3: Process text (tách câu, làm sạch, lọc boilerplate)
             val processResult = PolicyTextProcessor.process(fetchResult.rawText)
             val sentences = processResult.sentences
             Log.d(TAG, "[$packageName] Processed: ${sentences.size} clean sentences from ${processResult.totalRaw} raw")
@@ -106,7 +77,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
                 return@withContext emptyResult(packageName, startTime)
             }
 
-            // ── Bước 4: ONNX inference ───────────────────────────────────────
+            // Bước 4: ONNX inference
             val session = modelLoader.getSession()
             val env = modelLoader.getEnvironment()
             if (session == null || env == null || vocabMap.isEmpty()) {
@@ -175,7 +146,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
                 }
             }
 
-            // ── Bước 5: Tổng hợp kết quả từ tất cả câu ─────────────────────
+            // Bước 5: Tổng hợp kết quả từ tất cả câu
             val elapsed = System.currentTimeMillis() - startTime
             if (validSentences == 0) return@withContext emptyResult(packageName, startTime)
 
@@ -196,17 +167,15 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
         }
     }
 
-    // ──────────────────────────────────────────────────────────────────────────
-    // Private helpers
-    // ──────────────────────────────────────────────────────────────────────────
 
-    /**
-     * Tokenize text dùng WordPiece-style matching:
-     *  1. Tách từ bằng khoảng trắng / dấu câu
-     *  2. Tìm token đầy đủ trong vocab
-     *  3. Nếu không có → thử WordPiece subword (prefix + ##suffix)
-     *  4. Nếu vẫn không có → [UNK]
-     */
+    // Private helpers
+
+//      Tokenize text dùng WordPiece-style matching:
+//       1. Tách từ bằng khoảng trắng / dấu câu
+//       2. Tìm token đầy đủ trong vocab
+//       3. Nếu không có → thử WordPiece subword (prefix + ##suffix)
+//       4. Nếu vẫn không có → [UNK]
+
     private fun tokenizeText(text: String): List<Long> {
         val maxSeqLength = 128
         val unkId = (vocabMap["[UNK]"] ?: 100).toLong()
@@ -247,10 +216,8 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
         return inputIds
     }
 
-    /**
-     * Greedy WordPiece tokenization cho một word.
-     * Trả về list sub-token IDs.
-     */
+//     Greedy WordPiece tokenization cho một word.
+//     Trả về list sub-token IDs.
     private fun wordPieceTokenize(word: String, unkId: Long): List<Long> {
         if (word.isEmpty()) return emptyList()
         val result = mutableListOf<Long>()
@@ -277,9 +244,8 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
         return result
     }
 
-    /**
-     * Load vocab.txt từ assets, trả về HashMap<token, index> để tra cứu O(1).
-     */
+
+    // Load vocab.txt từ assets, trả về HashMap<token, index> để tra cứu O(1).
     private fun loadVocabulary(): HashMap<String, Int> {
         return try {
             val lines = context.assets.open("vocab.txt")
@@ -315,10 +281,9 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
         }
     }
 
-    /**
-     * Chọn nhãn dựa trên max scores — threshold 0.5.
-     * Trả về (Map<label, evidence>, max_confidence).
-     */
+
+//      Chọn nhãn dựa trên max scores — threshold 0.5.
+//      Trả về (Map<label, evidence>, max_confidence).
     private fun selectLabels(maxScores: Map<String, Float>, maxEvidence: Map<String, String>): Pair<Map<String, String>, Double> {
         val predicted = mutableMapOf<String, String>()
         var maxConf = 0.0
@@ -337,14 +302,7 @@ class PolicyAnalyzer(private val context: Context, private val packageManager: P
     fun release() = modelLoader.release()
 }
 
-/**
- * Kết quả phân tích policy nhanh.
- *
- * @param packageName     Package của app đã phân tích
- * @param predictedLabels Nhãn privacy được dự đoán (e.g. COLLECTION, SHARING)
- * @param confidence      Độ tin cậy cao nhất (0.0–1.0)
- * @param analysisTime    Thời gian inference tổng (ms)
- */
+
 data class QuickPolicyAnalysis(
     val packageName: String,
     val predictedLabels: Map<String, String>,

@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.mobileprivacyscanner.data.CriteriaSummary
 import com.example.mobileprivacyscanner.R
+import com.example.mobileprivacyscanner.ui.util.AnalysisUiUtils
 
 /**
  * RecyclerView adapter for the criteria summary cards shown in AnalysisResultActivity.
@@ -52,7 +53,7 @@ class CriteriaAdapter(
         // Score progress (scaled to max_score then mapped to 100)
         val pct = if (item.maxScore > 0) ((item.score / item.maxScore) * 100).toInt() else 0
         holder.progress.progress = pct
-        holder.scoreText.text = ctx.getString(R.string.score_of, item.score, item.maxScore)
+        holder.scoreText.text = ctx.getString(R.string.score_of, AnalysisUiUtils.formatScore(item.score), item.maxScore)
 
 
         // Score progress tint
